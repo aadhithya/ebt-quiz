@@ -208,7 +208,7 @@ function home() {
   return [
     greeting(),
     banner(all, seen),
-    h("h2", {}, "Statistics"),
+    h("h2", {}, "Stats"),
     h(
       "div",
       { class: "figures" },
