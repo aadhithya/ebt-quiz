@@ -9,6 +9,7 @@ const globals = Object.fromEntries(
     "navigator",
     "caches",
     "self",
+    "Request",
     "location",
     "URL",
     "window",

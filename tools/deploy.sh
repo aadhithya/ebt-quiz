@@ -8,6 +8,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/site"
 cp -R public/. "$work/site/"
+# A changed sw.js makes installed apps download everything again, new pictures included.
+echo "// build $(git rev-parse --short HEAD)" >> "$work/site/sw.js"
 echo "$domain" > "$work/site/CNAME"
 touch "$work/site/.nojekyll"
 

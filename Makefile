@@ -2,7 +2,7 @@ DEV_IMAGE := ebt-quiz-dev
 TOOLS_IMAGE := ebt-quiz-tools
 RUN := docker run --rm -u $(shell id -u):$(shell id -g) -v "$(CURDIR)":/app $(DEV_IMAGE)
 
-.PHONY: up down clean deploy catalog dev-image lint fmt test check hooks
+.PHONY: up down clean deploy deploy-latest catalog dev-image lint fmt test check hooks
 
 up:
 	docker compose up -d --build
@@ -14,6 +14,13 @@ down:
 DOMAIN ?= ebt.asankar.de
 deploy: check
 	sh tools/deploy.sh $(DOMAIN)
+
+# Fetch the newest catalogue, then publish. Stops if the catalogue changed anything, so
+# that new wording and answers are checked and committed first.
+deploy-latest:
+	rm -f build/catalog.pdf
+	$(MAKE) catalog
+	$(MAKE) deploy
 
 # Remove everything the other targets created: container, network, volumes, this project's
 # images and downloaded or cached files. Source files, git and shared base images stay.

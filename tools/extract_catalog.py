@@ -152,6 +152,7 @@ def report_changes(old, new):
         print("WARNING: no answer in data/answer-key.json for:", unanswered)
     if not changed and not unanswered:
         print(f"{len(new)} questions extracted, wording unchanged.")
+    return not changed and not unanswered
 
 
 def main(pdf, root):
@@ -186,7 +187,8 @@ def main(pdf, root):
         out.append(item)
     assert len(out) == 460, len(out)
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
-    report_changes(old, out)
+    if not report_changes(old, out):
+        sys.exit("Review the changes (git diff) and commit them before publishing.")
 
 
 if __name__ == "__main__":
