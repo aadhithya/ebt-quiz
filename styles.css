@@ -443,6 +443,13 @@ ol.card {
   width: 88px;
   border-radius: 20px;
 }
+.flag {
+  flex: none;
+  width: 36px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(127, 127, 127, 0.9));
+}
 .credit {
   text-align: center;
 }

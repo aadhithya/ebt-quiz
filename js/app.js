@@ -172,6 +172,7 @@ function welcome() {
           go.disabled = false;
         },
       },
+      h("img", { class: "flag", src: `flags/${code}.png`, alt: "" }),
       name,
     );
     return button;
