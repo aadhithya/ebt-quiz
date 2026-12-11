@@ -29,6 +29,13 @@ app visible to everyone on that network.
 
 Progress is stored in each browser separately. Use Settings → Export / Import to move it.
 
+### Clean up
+
+    make clean
+
+Removes the app container, this project's Docker images, and downloaded or cached files.
+It cannot touch your progress, which is in the browser: use Settings → Reset progress.
+
 ## Develop
 
     make hooks   # once per clone: installs the pre-commit hooks

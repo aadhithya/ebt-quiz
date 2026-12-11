@@ -2,13 +2,22 @@ DEV_IMAGE := ebt-quiz-dev
 TOOLS_IMAGE := ebt-quiz-tools
 RUN := docker run --rm -u $(shell id -u):$(shell id -g) -v "$(CURDIR)":/app $(DEV_IMAGE)
 
-.PHONY: up down catalog dev-image lint fmt test check hooks
+.PHONY: up down clean catalog dev-image lint fmt test check hooks
 
 up:
 	docker compose up -d --build
 
 down:
 	docker compose down
+
+# Remove everything the other targets created: container, network, volumes, this project's
+# images and downloaded or cached files. Source files, git and shared base images stay.
+# Progress lives in your browser, out of reach of make: use Settings > Reset progress.
+clean:
+	docker compose down --volumes --rmi local --remove-orphans
+	docker image rm -f $(DEV_IMAGE) $(TOOLS_IMAGE)
+	rm -rf build .ruff_cache .pytest_cache node_modules
+	find . -name __pycache__ -type d -prune -exec rm -rf {} +
 
 # Download the official PDF (to build/) and extract questions and images from it.
 # Delete build/catalog.pdf to fetch a newer edition.
