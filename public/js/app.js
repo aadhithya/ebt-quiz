@@ -1150,12 +1150,7 @@ function about() {
       h(
         "p",
         { class: "note-text" },
-        "Your name, test date and progress stay on your device. There is no account, no ads and no tracking. The app is hosted on GitHub Pages which, like any web host, sees your IP address when it loads.",
-      ),
-      link(
-        "GitHub",
-        "Privacy statement",
-        "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+        "What you enter stays on your device. No account, no ads, no tracking. Hosted on GitHub Pages.",
       ),
     ),
     section(

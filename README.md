@@ -37,10 +37,7 @@ start. There is nothing to download.
 
 ## Privacy
 
-Your name, test date and progress stay on your device. There is no account, no ads and no
-tracking. The site is hosted on GitHub Pages which, like any web host, sees your IP address when
-it loads
-([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+What you enter stays on your device. No account, no ads, no tracking. Hosted on GitHub Pages.
 
 ## Install it as an app (optional)
 
