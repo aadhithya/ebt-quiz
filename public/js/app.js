@@ -649,16 +649,17 @@ const SESSIONS = {
 function startSession(route, kind, arg) {
   const spec = SESSIONS[kind];
   const ids = spec.ids(arg).map((q) => q.id);
-  const resumable = kind === "all" || kind === "state";
-  const index = resumable ? Math.max(0, ids.indexOf(progress.cursor[kind])) : 0;
+  // Each of these keeps its own place. Mistakes and saved questions change between visits.
+  const cursor = { all: "all", state: "state", topic: `topic:${arg}` }[kind];
+  const index = cursor ? Math.max(0, ids.indexOf(progress.cursor[cursor])) : 0;
   const title = kind === "topic" ? (topics.labels[arg] ?? spec.title) : spec.title;
-  return { route, kind, title, ids, index, chosen: {}, resumable, empty: spec.empty };
+  return { route, kind, title, ids, index, chosen: {}, cursor, empty: spec.empty };
 }
 
 function goTo(index) {
   session.index = Math.min(Math.max(index, 0), session.ids.length - 1);
-  if (session.resumable) {
-    progress.cursor[session.kind] = session.ids[session.index];
+  if (session.cursor) {
+    progress.cursor[session.cursor] = session.ids[session.index];
     save();
   }
   render();
@@ -911,8 +912,8 @@ function practice() {
   const finish = () => {
     session.finished = true;
     // Next visit starts from the first question again.
-    if (session.resumable) {
-      delete progress.cursor[session.kind];
+    if (session.cursor) {
+      delete progress.cursor[session.cursor];
       save();
     }
     render();
