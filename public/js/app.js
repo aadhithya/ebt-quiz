@@ -783,7 +783,9 @@ function questionCard(q, { chosen, reveal, onChoose, explain = reveal }) {
 }
 
 // `finish`, if given, replaces "Next" on the last question.
-function pager(index, count, go, { finish } = {}) {
+// `finish`, if given, replaces "next" on the last question. `map` is the grid of all
+// questions, shown above the strip when the progress in its middle is tapped.
+function pager(index, count, go, { finish, map }) {
   const last = index === count - 1;
   keys.ArrowLeft = () => index > 0 && go(index - 1);
   keys.ArrowRight = () => !last && go(index + 1);
@@ -798,15 +800,39 @@ function pager(index, count, go, { finish } = {}) {
       },
       icon("chevron"),
     );
-  return h(
-    "nav",
-    { class: "pager" },
-    arrow("Previous question", index === 0, -1),
-    h("span", { class: "count" }, `${index + 1} of ${count}`, meter((index + 1) / count)),
-    last && finish
-      ? h("button", { class: "primary", onclick: finish }, "Finish")
-      : arrow("Next question", last, 1),
+  const panel = h("div", { class: "jump", hidden: true }, map);
+  const backdrop = h("div", { class: "backdrop", hidden: true, onclick: () => show(false) });
+  const toggle = h(
+    "button",
+    {
+      class: "count",
+      "aria-label": `Question ${index + 1} of ${count}. Jump to a question`,
+      "aria-expanded": "false",
+      onclick: () => show(panel.hidden),
+    },
+    h("span", {}, `${index + 1} of ${count}`, icon("chevron")),
+    meter((index + 1) / count),
   );
+  function show(open) {
+    panel.hidden = backdrop.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    const current = panel.querySelector("[aria-current]");
+    if (open) panel.scrollTop = current.offsetTop - panel.clientHeight / 2;
+  }
+  keys.Escape = () => show(false);
+  return [
+    backdrop,
+    h(
+      "nav",
+      { class: "pager" },
+      panel,
+      arrow("Previous question", index === 0, -1),
+      toggle,
+      last && finish
+        ? h("button", { class: "primary", onclick: finish }, "Finish")
+        : arrow("Next question", last, 1),
+    ),
+  ];
 }
 
 function overview(ids, current, classFor, go) {
@@ -904,8 +930,7 @@ function practice() {
       onChoose: answered ? null : choose,
       explain: true,
     }),
-    pager(index, ids.length, goTo, { finish }),
-    h("details", {}, h("summary", {}, "Jump to a question"), overview(ids, index, dotClass, goTo)),
+    pager(index, ids.length, goTo, { finish, map: overview(ids, index, dotClass, goTo) }),
   ];
 }
 
@@ -1062,13 +1087,9 @@ function mockScreen() {
   return [
     card,
     questionCard(q, { chosen: answers[q.id], reveal: false, onChoose: choose }),
-    pager(index, ids.length, go),
-    h(
-      "details",
-      {},
-      h("summary", {}, "Jump to a question"),
-      overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
-    ),
+    pager(index, ids.length, go, {
+      map: overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
+    }),
     h("button", { class: "primary wide", onclick: handIn }, "Hand in"),
     h("button", { class: "danger discard wide", onclick: cancel }, "Discard test"),
   ];
