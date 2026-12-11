@@ -688,9 +688,14 @@ function settings() {
         {},
         "Federal state",
         h(
-          "select",
-          { onchange: setState },
-          Object.entries(STATES).map(([code, name]) => option(code, name, myState())),
+          "span",
+          { class: "select" },
+          h(
+            "select",
+            { onchange: setState },
+            Object.entries(STATES).map(([code, name]) => option(code, name, myState())),
+          ),
+          icon("chevron"),
         ),
       ),
       h(
