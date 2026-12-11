@@ -3,11 +3,11 @@ import {
   EXAM,
   STATES,
   buildMock,
+  daysUntil,
   finishMock,
   freshProgress,
   generalQuestions,
   isMistake,
-  mostMissed,
   normalise,
   pool,
   recordAnswer,
@@ -123,40 +123,228 @@ function practiceMenu() {
   return [h("h1", {}, "Practice"), h("div", { class: "grid" }, practiceTiles()), byTopic()];
 }
 
-function home() {
-  const all = myPool();
-  const seen = all.filter((q) => progress.stats[q.id]).length;
-  const last = progress.mocks.at(-1);
-  const [inOrder, forState, mistakes, bookmarks] = practiceTiles();
-  return [
-    h(
-      "section",
-      { class: "card hero" },
-      ring(seen / all.length, `${seen}`, `of ${all.length}`),
-      h(
-        "div",
-        {},
-        h("h1", {}, "Einbürgerungstest trainer"),
-        h("p", { class: "muted" }, `${STATES[myState()]} · questions practised so far`),
-        h("a", { class: "button primary", href: "#/practice/all" }, "Continue practising"),
-      ),
-    ),
+function banner(all, seen) {
+  const days = daysUntil(progress.settings.examDate);
+  const unseen = all.length - seen;
+  let title = "Einbürgerungstest trainer";
+  let line = `${STATES[myState()]} · questions practised so far`;
+  if (days > 0) {
+    title = `${days} ${days === 1 ? "day" : "days"} until your test`;
+    line = unseen
+      ? `About ${Math.ceil(unseen / days)} new questions a day to see them all.`
+      : "You have seen every question. Keep your mistakes at zero.";
+  } else if (days === 0) {
+    title = "Your test is today";
+    line = "Viel Erfolg!";
+  } else if (days < 0) {
+    title = "Your test date has passed";
+    line = "Set a new date if you have another one coming.";
+  }
+  return h(
+    "section",
+    { class: "card hero" },
+    ring(seen / all.length, `${seen}`, `of ${all.length}`),
     h(
       "div",
-      { class: "grid" },
-      inOrder,
-      forState,
-      tile(
-        "#/mock",
-        "clock",
-        progress.activeMock ? "Resume mock test" : "Mock test",
-        last ? `Last result: ${last.score}/${last.total}` : "33 questions, 60 minutes",
+      {},
+      h("h1", {}, title),
+      h("p", { class: "muted" }, line),
+      h(
+        "a",
+        { class: "button primary", href: "#/practice/all" },
+        seen ? "Continue practising" : "Start practising",
       ),
-      mistakes,
-      bookmarks,
-      tile("#/stats", "chart", "Statistics", "Find your weak areas"),
+      (days === null || days < 0) &&
+        h(
+          "a",
+          { class: "button link", href: "#/settings" },
+          days === null ? "Add test date" : "Change date",
+        ),
     ),
-    byTopic(),
+  );
+}
+
+function home() {
+  const all = myPool();
+  const rows = topicStats(all, topics, progress);
+  const right = rows.reduce((sum, r) => sum + r.right, 0);
+  const seen = rows.reduce((sum, r) => sum + r.seen, 0);
+  const mocks = progress.mocks.length;
+  if (!seen && !mocks) {
+    return [
+      greeting(),
+      banner(all, seen),
+      h("h2", {}, "Get started"),
+      h(
+        "div",
+        { class: "grid" },
+        tile(
+          "#/practice/all",
+          "list",
+          "1. Practise some questions",
+          "Your strong and weak topics show up here",
+        ),
+        tile("#/mock", "clock", "2. Take a mock test", "See whether you would pass today"),
+      ),
+    ];
+  }
+  const passed = progress.mocks.filter((m) => m.score >= EXAM.passNaturalisation).length;
+  const last = progress.mocks.at(-1);
+  const wrong = all.filter((q) => isMistake(progress.stats[q.id])).length;
+  // A topic is only judged once a few of its questions have been answered.
+  const judged = rows.filter((r) => r.seen >= 5);
+  const weak = judged.filter((r) => r.accuracy < 0.8).slice(0, 3);
+  const strong = judged
+    .filter((r) => r.accuracy >= 0.8)
+    .reverse()
+    .slice(0, 3);
+  const figure = (value, text, caption, title) =>
+    h("div", { class: "card figure" }, ring(value, text, caption), h("span", {}, title));
+  const list = (title, items) =>
+    items.length > 0 && [h("h2", {}, title), h("div", { class: "group" }, items.map(topicRow))];
+  return [
+    greeting(),
+    banner(all, seen),
+    h(
+      "div",
+      { class: "figures" },
+      figure(seen ? right / seen : 0, seen ? percent(right / seen) : "–", "", "Correct"),
+      figure(
+        last ? last.score / last.total : 0,
+        last ? `${last.score}` : "–",
+        last ? `of ${last.total}` : "",
+        "Last mock",
+      ),
+      figure(mocks ? passed / mocks : 0, `${passed}`, `of ${mocks}`, "Mocks passed"),
+    ),
+    wrong > 0 &&
+      tile("#/practice/mistakes", "repeat", "Practise your mistakes", `${wrong} waiting`),
+    !judged.length &&
+      h(
+        "p",
+        { class: "card muted" },
+        "Answer at least 5 questions in a topic to see how you are doing in it.",
+      ),
+    list("Needs practice", weak),
+    list("Going well", strong),
+    mocks > 0 && [
+      h("h2", {}, "Recent mock tests"),
+      h(
+        "div",
+        { class: "group" },
+        progress.mocks
+          .map((m, i) =>
+            h(
+              "a",
+              { class: "topic", href: `#/result/${i}` },
+              h(
+                "span",
+                { class: "grow" },
+                h(
+                  "strong",
+                  {},
+                  `${m.score}/${m.total} · ${m.score >= EXAM.passNaturalisation ? "passed" : "not passed"}`,
+                ),
+                h(
+                  "span",
+                  {},
+                  new Date(m.at).toLocaleDateString("en-GB", { day: "numeric", month: "long" }),
+                ),
+              ),
+              h("span", { class: "go" }, "Review", icon("chevron")),
+            ),
+          )
+          .reverse()
+          .slice(0, allMocks ? undefined : 3),
+      ),
+      mocks > 3 &&
+        h(
+          "button",
+          {
+            class: "link",
+            onclick: () => {
+              allMocks = !allMocks;
+              render({ keepScroll: true });
+            },
+          },
+          allMocks ? "Show fewer" : `Show all ${mocks}`,
+        ),
+    ],
+  ];
+}
+
+const nameInput = () =>
+  h("input", {
+    type: "text",
+    value: progress.settings.name,
+    maxLength: 40,
+    autocomplete: "given-name",
+    oninput: (event) => {
+      progress.settings.name = event.target.value.trim();
+      save();
+    },
+  });
+
+const greeting = () =>
+  progress.settings.name && h("h1", { class: "greeting" }, `Hallo, ${progress.settings.name}!`);
+
+const dateInput = (onchange) =>
+  h("input", { type: "date", value: progress.settings.examDate ?? "", onchange });
+
+let step = 1;
+let allMocks = false;
+
+function themePicker() {
+  const choice = (theme, name) =>
+    h(
+      "button",
+      {
+        "aria-pressed": String(progress.settings.theme === theme),
+        onclick: () => {
+          progress.settings.theme = theme;
+          save();
+          applyTheme();
+          render({ keepScroll: true });
+        },
+      },
+      name,
+    );
+  return h(
+    "span",
+    { class: "segmented wide", role: "group", "aria-label": "Appearance" },
+    choice("dark", "Dark"),
+    choice("light", "Light"),
+  );
+}
+
+function welcomeDate() {
+  const done = () => {
+    progress.settings.onboarded = true;
+    save();
+    render();
+  };
+  const go = h("button", { class: "primary", onclick: done }, "Start practising");
+  return [
+    h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
+    h("h1", {}, "Almost done"),
+    h("p", {}, "Everything here is optional, and you can change it later in Settings."),
+    h("div", { class: "card form" }, h("label", {}, "Your name", nameInput())),
+    h("div", { class: "card form" }, h("strong", {}, "Appearance"), themePicker()),
+    h(
+      "div",
+      { class: "card form" },
+      h(
+        "label",
+        {},
+        "Test date",
+        dateInput((event) => {
+          progress.settings.examDate = event.target.value;
+          save();
+        }),
+      ),
+      h("span", { class: "muted" }, "We count down the days and suggest how much to practise."),
+    ),
+    h("div", { class: "start" }, go),
   ];
 }
 
@@ -171,12 +359,12 @@ function welcome() {
       onclick: () => {
         if (picked !== myState()) delete progress.cursor.state;
         progress.settings.state = picked;
-        progress.settings.onboarded = true;
+        step = 2;
         save();
         render();
       },
     },
-    "Start practising",
+    "Continue",
   );
   const buttons = Object.entries(STATES).map(([code, name]) => {
     const button = h(
@@ -584,84 +772,11 @@ function result(n) {
 
 // ---------- statistics and settings ----------
 
-function stats() {
-  const all = myPool();
-  const rows = topicStats(all, topics, progress);
-  const right = rows.reduce((sum, r) => sum + r.right, 0);
-  const seen = rows.reduce((sum, r) => sum + r.seen, 0);
-  const passed = progress.mocks.filter((m) => m.score >= EXAM.passNaturalisation).length;
-  const mocks = progress.mocks.length;
-  const missed = mostMissed(all, progress);
-  const figure = (value, text, caption, title) =>
-    h("div", { class: "card figure" }, ring(value, text, caption), h("span", {}, title));
-  return [
-    h("h1", {}, "Statistics"),
-    h(
-      "div",
-      { class: "figures" },
-      figure(seen / all.length, `${seen}`, `of ${all.length}`, "Practised"),
-      figure(seen ? right / seen : 0, seen ? percent(right / seen) : "–", "", "Correct"),
-      figure(mocks ? passed / mocks : 0, `${passed}`, `of ${mocks}`, "Mocks passed"),
-    ),
-    h("h2", {}, "Topics, weakest first"),
-    h(
-      "p",
-      { class: "muted" },
-      "Percentages use your latest answer to each question. Tap a topic to practise it.",
-    ),
-    h("div", { class: "group" }, rows.map(topicRow)),
-    missed.length > 0 && [
-      h("h2", {}, "Most often missed"),
-      h(
-        "ol",
-        { class: "card missed" },
-        missed.map((q) =>
-          h(
-            "li",
-            {},
-            h("span", { lang: "de" }, q.question),
-            h("span", { class: "muted" }, ` ${label(q)} · missed ${progress.stats[q.id].wrong}×`),
-          ),
-        ),
-      ),
-    ],
-    mocks > 0 && [
-      h("h2", {}, "Mock test history"),
-      h(
-        "div",
-        { class: "group" },
-        progress.mocks
-          .map((m, i) => {
-            const ok = m.score >= EXAM.passNaturalisation;
-            return h(
-              "a",
-              { class: "topic", href: `#/result/${i}` },
-              h(
-                "span",
-                { class: "grow" },
-                h("strong", {}, `${m.score}/${m.total} · ${ok ? "passed" : "not passed"}`),
-                h("span", {}, new Date(m.at).toLocaleString()),
-                meter(m.score / m.total),
-              ),
-              h("span", { class: "go" }, "Review", icon("chevron")),
-            );
-          })
-          .reverse(),
-      ),
-    ],
-  ];
-}
-
 function settings() {
   const setState = (event) => {
     progress.settings.state = event.target.value;
     delete progress.cursor.state;
     save();
-  };
-  const setTheme = (event) => {
-    progress.settings.theme = event.target.checked ? "dark" : "light";
-    save();
-    applyTheme();
   };
   const option = (value, text, selected) =>
     h("option", { value, selected: value === selected }, text);
@@ -714,17 +829,18 @@ function settings() {
           icon("chevron"),
         ),
       ),
+      h("label", {}, "Your name", nameInput()),
       h(
         "label",
-        { class: "toggle" },
-        "Dark mode",
-        h("input", {
-          type: "checkbox",
-          role: "switch",
-          checked: progress.settings.theme === "dark",
-          onchange: setTheme,
+        {},
+        "Test date",
+        dateInput((event) => {
+          progress.settings.examDate = event.target.value;
+          save();
         }),
       ),
+      h("strong", {}, "Appearance"),
+      themePicker(),
     ),
     h("h2", {}, "Your data"),
     h(
@@ -794,7 +910,7 @@ function render({ keepScroll = false } = {}) {
   const { onboarded } = progress.settings;
   document.querySelector("#menu").hidden = !onboarded;
   if (!onboarded) {
-    view = welcome();
+    view = step === 2 ? welcomeDate() : welcome();
   } else if (page === "practice" && Object.hasOwn(SESSIONS, kind)) {
     if (session?.route !== route) session = startSession(route, kind, arg);
     view = practice();
@@ -803,7 +919,6 @@ function render({ keepScroll = false } = {}) {
     if (page === "mock") view = mockScreen();
     else if (page === "result") view = result(Number(kind));
     else if (page === "practice") view = practiceMenu();
-    else if (page === "stats") view = stats();
     else if (page === "settings") view = settings();
     else view = home();
   }

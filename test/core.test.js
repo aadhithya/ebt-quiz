@@ -4,10 +4,10 @@ import { test } from "node:test";
 import {
   STATES,
   buildMock,
+  daysUntil,
   finishMock,
   freshProgress,
   isMistake,
-  mostMissed,
   normalise,
   pool,
   recordAnswer,
@@ -90,10 +90,6 @@ test("statistics put the weakest topic first", () => {
   assert.equal(rows[0].key, "postwar");
   assert.equal(rows[1].key, "rights");
   assert.equal(rows.at(-1).accuracy, null);
-  assert.deepEqual(
-    mostMissed(questions, p).map((q) => q.id),
-    ["151"],
-  );
 });
 
 test("accuracy follows the latest answer, not earlier attempts", () => {
@@ -109,7 +105,14 @@ test("accuracy follows the latest answer, not earlier attempts", () => {
 
 test("normalise keeps good data and drops bad data", () => {
   const p = freshProgress();
-  p.settings = { state: "BE", theme: "light", explain: "de", onboarded: true };
+  p.settings = {
+    state: "BE",
+    theme: "light",
+    explain: "de",
+    onboarded: true,
+    name: "Alex",
+    examDate: "2027-01-22",
+  };
   recordAnswer(p, "1", false);
   assert.deepEqual(normalise(JSON.parse(JSON.stringify(p))), p);
   assert.deepEqual(normalise(null), freshProgress());
@@ -122,4 +125,20 @@ test("normalise keeps good data and drops bad data", () => {
     activeMock: {},
   });
   assert.deepEqual(bad, freshProgress());
+});
+
+test("the countdown counts calendar days", () => {
+  const evening = new Date(2026, 11, 11, 23, 30);
+  assert.equal(daysUntil("2026-12-12", evening), 1);
+  assert.equal(daysUntil("2026-12-11", evening), 0);
+  assert.equal(daysUntil("2026-12-10", evening), -1);
+  assert.equal(daysUntil("", evening), null);
+});
+
+test("name and test date survive a reload, bad values do not", () => {
+  const load = (settings) => normalise({ version: 1, settings }).settings;
+  const good = load({ name: "Alex", examDate: "2027-01-22" });
+  assert.deepEqual([good.name, good.examDate], ["Alex", "2027-01-22"]);
+  const bad = load({ name: 5, examDate: "soon" });
+  assert.deepEqual([bad.name, bad.examDate], ["", ""]);
 });

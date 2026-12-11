@@ -15,7 +15,7 @@ authority.
 - **Take a mock test** like the real one: 33 questions in 60 minutes
 - **Bookmark** questions you find hard
 - **Repeat your mistakes** until you have got each one right twice in a row
-- **See your weak topics** in the statistics
+- **See your weak topics** on the home screen, with a countdown to your test date
 - **Read an explanation** in English or German after answering
 
 The questions are in German, as in the real test. The buttons and menus are in English.
@@ -67,7 +67,7 @@ Progress is saved in the browser you use. It is lost if you clear that browser's
 
 ## Tips
 
-- Change your state or switch between dark and light in **Settings**.
+- Change your name, test date, state, or dark and light mode in **Settings**.
 - On a keyboard: `1`–`4` choose an answer, `←` `→` move between questions, `b` bookmarks.
 
 ## How reliable is the content?
