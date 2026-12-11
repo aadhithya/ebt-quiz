@@ -6,9 +6,9 @@
 :root {
   color-scheme: dark;
   --bg: #000000;
-  --surface: rgba(34, 34, 38, 0.6);
+  --surface: rgba(44, 44, 50, 0.42);
   --raised: #636366;
-  --glass: rgba(34, 34, 38, 0.7);
+  --glass: rgba(44, 44, 50, 0.48);
   --edge: rgba(255, 255, 255, 0.12);
   --shine: rgba(255, 255, 255, 0.08);
   --glow: rgba(59, 89, 152, 0.5);
@@ -35,9 +35,9 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f5f7;
-  --surface: rgba(255, 255, 255, 0.65);
+  --surface: rgba(255, 255, 255, 0.48);
   --raised: #ffffff;
-  --glass: rgba(255, 255, 255, 0.72);
+  --glass: rgba(255, 255, 255, 0.52);
   --edge: rgba(0, 0, 0, 0.08);
   --shine: rgba(255, 255, 255, 0.9);
   --glow: rgba(59, 89, 152, 0.22);
@@ -116,11 +116,7 @@ a {
   width: 22px;
   height: 22px;
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
 }
 :focus-visible {
   outline: 3px solid var(--blue);
@@ -144,8 +140,8 @@ body::before {
   border: 1px solid var(--edge);
   background: var(--surface);
   box-shadow: inset 0 1px 0 var(--shine);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
 }
 
 /* Floating navigation bar, centred at the bottom */
@@ -164,8 +160,8 @@ body::before {
   box-shadow:
     inset 0 1px 0 var(--shine),
     var(--shadow-lift);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
 }
 #menu[hidden] {
   display: none;
@@ -494,9 +490,6 @@ ol.card {
 .bookmark[aria-pressed="true"] {
   background: var(--blue-soft);
   color: var(--blue);
-}
-.bookmark[aria-pressed="true"] path {
-  fill: currentColor;
 }
 .options {
   display: grid;

@@ -310,7 +310,7 @@ function questionCard(q, { chosen, reveal, onChoose }) {
           "aria-pressed": String(marked),
           onclick: mark,
         },
-        icon("bookmark"),
+        icon(marked ? "bookmarkFill" : "bookmark"),
       ),
     ),
     h("h2", { lang: "de" }, q.question),
