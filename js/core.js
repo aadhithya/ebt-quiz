@@ -33,7 +33,14 @@ export const CLEAR_STREAK = 2;
 export function freshProgress() {
   return {
     version: 1,
-    settings: { state: "BY", theme: "dark", explain: "en", onboarded: false },
+    settings: {
+      state: "BY",
+      theme: "dark",
+      explain: "en",
+      onboarded: false,
+      examDate: "",
+      name: "",
+    },
     stats: {},
     bookmarks: [],
     mocks: [],
@@ -52,6 +59,8 @@ export function normalise(data) {
     if (settings.theme === "light") clean.settings.theme = "light";
     if (settings.explain === "de") clean.settings.explain = "de";
     clean.settings.onboarded = settings.onboarded === true;
+    if (typeof settings.name === "string") clean.settings.name = settings.name.slice(0, 40);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(settings.examDate)) clean.settings.examDate = settings.examDate;
   }
   if (isObject(stats)) {
     for (const [id, s] of Object.entries(stats)) {
@@ -180,9 +189,9 @@ export function topicStats(questions, topics, progress) {
     .sort((a, b) => (a.accuracy ?? 2) - (b.accuracy ?? 2));
 }
 
-export function mostMissed(questions, progress, limit = 10) {
-  return questions
-    .filter((q) => progress.stats[q.id]?.wrong > 0)
-    .sort((a, b) => progress.stats[b.id].wrong - progress.stats[a.id].wrong)
-    .slice(0, limit);
+// Whole days from `now` to the test date ("YYYY-MM-DD"), negative once it has passed.
+export function daysUntil(date, now = new Date()) {
+  if (!date) return null;
+  const today = new Date(now).setHours(0, 0, 0, 0);
+  return Math.round((new Date(`${date}T00:00:00`) - today) / 86400000);
 }
