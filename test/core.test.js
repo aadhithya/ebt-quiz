@@ -31,7 +31,10 @@ test("the catalogue is complete and well formed", () => {
   for (const q of questions) {
     assert.equal(q.options.length, 4, q.id);
     assert.ok([0, 1, 2, 3].includes(q.correct), q.id);
-    if (q.image) assert.ok(existsSync(new URL(`../public/${q.image}`, import.meta.url)), q.id);
+    if (q.image) {
+      assert.ok(existsSync(new URL(`../public/${q.image}`, import.meta.url)), q.id);
+      assert.ok(q.width > 0 && q.height > 0, q.id);
+    }
     if (!q.state) assert.ok(topics.labels[topics.questions[q.id]], q.id);
   }
   for (const state of Object.keys(STATES)) assert.equal(pool(questions, state).length, 310);

@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 
 import pymupdf
+from PIL import Image
 
 STATES = {
     "Baden-Württemberg": "BW",
@@ -198,8 +199,12 @@ def main(pdf, root):
         assert len(item["options"]) == 4 and all(item["options"]) and item["question"], item
         clip = picture(doc, q, following)
         if clip:
-            item["image"] = f"img/{q['id']}.png"
-            doc[q["page"]].get_pixmap(clip=clip, dpi=150).save(root / "public" / item["image"])
+            item["image"] = f"img/{q['id']}.webp"
+            pix = doc[q["page"]].get_pixmap(clip=clip, dpi=150)
+            # The app reserves this space before the picture has loaded.
+            item["width"], item["height"] = pix.width, pix.height
+            shot = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            shot.save(root / "public" / item["image"], "WEBP", quality=85, method=6)
         out.append(item)
     assert len(out) == 460, len(out)
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

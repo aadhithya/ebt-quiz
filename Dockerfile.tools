@@ -1,4 +1,4 @@
 FROM python:3.13-slim
-RUN pip install --no-cache-dir pymupdf==2.2
+RUN pip install --no-cache-dir pymupdf==2.2 pillow==11.3.0
 ENV PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
