@@ -1,7 +1,7 @@
 // Makes the app open instantly and work offline: everything is served from this device.
 // A release gets a cache of its own, filled completely before it takes over, so old and new
 // files never mix. The page already open keeps running; the next launch shows the update.
-const BUILD = "1931654-1797000527"; // stamped by every build and deploy
+const BUILD = "f8d40b3-1797000603"; // stamped by every build and deploy
 const CACHE = `ebt-${BUILD}`;
 const FILES = [
   "./",

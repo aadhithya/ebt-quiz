@@ -274,7 +274,7 @@ function home() {
           "1. Practise some questions",
           "Your strong and weak topics show up here",
         ),
-        tile("#/mock", "clock", "2. Take a mock test", "See whether you would pass today"),
+        tile("#/mock", "exam", "2. Take a mock test", "See whether you would pass today"),
       ),
       shareNudge(),
     ];
@@ -999,7 +999,7 @@ function mockScreen() {
         h(
           "div",
           { class: "intro" },
-          h("span", { class: "badge big" }, icon("clock")),
+          h("span", { class: "badge big" }, icon("exam")),
           h("h2", {}, "Would you pass today?"),
         ),
         rules,
