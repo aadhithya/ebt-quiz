@@ -1,6 +1,6 @@
 {
-  "name": "Einbürgerungstest trainer",
-  "short_name": "EBT trainer",
+  "name": "EBT Trainer",
+  "short_name": "EBT Trainer",
   "description": "Practise for the German Einbürgerungstest and Leben in Deutschland test.",
   "start_url": "./",
   "scope": "./",

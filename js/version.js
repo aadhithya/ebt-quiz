@@ -1,3 +1,3 @@
 // Both are stamped when the site is built or deployed.
 export const BUILT = "2026-12-11";
-export const COMMIT = "166b8f3";
+export const COMMIT = "75f0eca";
