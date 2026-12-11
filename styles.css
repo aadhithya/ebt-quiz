@@ -959,7 +959,7 @@ main:has(.dock) {
   background: var(--tonal);
   color: var(--on-tonal);
 }
-.calendar:focus-within {
+.calendar:has(:focus-visible) {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
