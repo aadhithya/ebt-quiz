@@ -1,32 +1,25 @@
 /*
  * Design tokens and component patterns adapted from the Apple design system in
  * https://github.com/sscargal/ClaudeDesignSystems (MIT, see NOTICE.md).
- * --blue-solid and the light theme's text colours are darker than the original for contrast.
+ * The only accent is #3b5998. Dark mode uses a lighter tint of it for text, for contrast.
  */
 :root {
   color-scheme: dark;
   --bg: #000000;
-  --surface: rgba(38, 38, 44, 0.55);
+  --surface: #1c1c1e;
   --raised: #636366;
-  --glass: rgba(28, 28, 32, 0.72);
-  --edge: rgba(255, 255, 255, 0.14);
-  --shine: rgba(255, 255, 255, 0.1);
-  --glow-1: rgba(10, 132, 255, 0.38);
-  --glow-2: rgba(191, 90, 242, 0.3);
-  --glow-3: rgba(50, 173, 230, 0.2);
+  --glass: rgba(28, 28, 30, 0.94);
   --label: #ffffff;
   --muted: rgba(235, 235, 245, 0.62);
   --separator: rgba(255, 255, 255, 0.12);
   --fill: rgba(118, 118, 128, 0.24);
-  --blue: #0a84ff;
-  --blue-solid: #0071e3;
-  --blue-soft: rgba(10, 132, 255, 0.2);
+  --blue: #8b9dc3;
+  --blue-solid: #3b5998;
+  --blue-soft: rgba(59, 89, 152, 0.35);
   --green: #32d74b;
   --green-soft: rgba(50, 215, 75, 0.16);
-  --orange: #ff9f0a;
   --red: #ff453a;
   --red-soft: rgba(255, 69, 58, 0.16);
-  --purple: #bf5af2;
   --shadow: 0 4px 12px rgba(0, 0, 0, 0.48);
   --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.6);
   --radius-sm: 8px;
@@ -39,26 +32,19 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f5f7;
-  --surface: rgba(255, 255, 255, 0.58);
+  --surface: #ffffff;
   --raised: #ffffff;
-  --glass: rgba(255, 255, 255, 0.72);
-  --edge: rgba(255, 255, 255, 0.8);
-  --shine: rgba(255, 255, 255, 0.9);
-  --glow-1: rgba(0, 122, 255, 0.24);
-  --glow-2: rgba(191, 90, 242, 0.2);
-  --glow-3: rgba(90, 200, 245, 0.24);
+  --glass: rgba(255, 255, 255, 0.94);
   --label: #000000;
   --muted: rgba(0, 0, 0, 0.6);
   --separator: rgba(0, 0, 0, 0.12);
   --fill: rgba(118, 118, 128, 0.12);
-  --blue: #0066cc;
-  --blue-soft: rgba(0, 122, 255, 0.12);
+  --blue: #3b5998;
+  --blue-soft: rgba(59, 89, 152, 0.12);
   --green: #1a7f37;
   --green-soft: rgba(52, 199, 89, 0.14);
-  --orange: #a05a00;
   --red: #d70015;
   --red-soft: rgba(255, 59, 48, 0.1);
-  --purple: #8944ab;
   --shadow: 0 4px 12px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
@@ -89,6 +75,7 @@ main,
 }
 main {
   max-width: 760px;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
 #warning {
   color: var(--red);
@@ -134,41 +121,26 @@ a {
   outline-offset: 2px;
 }
 
-/* Glass: soft colour behind the page, and translucent surfaces that blur it */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(45rem 35rem at 8% 4%, var(--glow-1), transparent 70%),
-    radial-gradient(40rem 40rem at 96% 38%, var(--glow-2), transparent 70%),
-    radial-gradient(45rem 35rem at 25% 100%, var(--glow-3), transparent 70%);
-}
+/* Flat surfaces with a hairline border */
 .card,
 .group,
 .choice,
 .pager button:not(.primary) {
-  border: 1px solid var(--edge);
+  border: 1px solid var(--separator);
   background: var(--surface);
-  box-shadow:
-    inset 0 1px 0 var(--shine),
-    var(--shadow);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
-/* Frosted navigation bar */
+/* Navigation bar, fixed to the bottom */
 #menu {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: auto 0 0;
   z-index: 200;
   display: flex;
   justify-content: center;
-  gap: 4px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   background: var(--glass);
-  border-bottom: 1px solid var(--separator);
+  border-top: 1px solid var(--separator);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
@@ -177,19 +149,19 @@ body::before {
 }
 #menu a {
   display: flex;
+  flex: 0 1 112px;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--pill);
+  justify-content: center;
+  min-height: 48px;
+  border-radius: var(--radius-md);
   color: var(--muted);
-  font-size: 15px;
+  font-size: 12px;
   text-decoration: none;
   white-space: nowrap;
 }
 #menu a[data-active] {
   color: var(--blue);
-  background: var(--blue-soft);
   font-weight: 600;
 }
 
@@ -278,16 +250,8 @@ ol.card {
   color: inherit;
   text-decoration: none;
 }
-.tile {
-  transition:
-    transform 200ms var(--spring),
-    box-shadow 200ms var(--ease);
-}
 .tile:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 var(--shine),
-    var(--shadow-lift);
+  border-color: var(--blue);
 }
 .tile > .icon {
   color: var(--muted);
@@ -313,21 +277,6 @@ ol.card {
   border-radius: 10px;
   background: var(--blue-solid);
   color: #ffffff;
-}
-.badge.green {
-  background: #248a3d;
-}
-.badge.orange {
-  background: #c93400;
-}
-.badge.red {
-  background: #d70015;
-}
-.badge.purple {
-  background: #8944ab;
-}
-.badge.gray {
-  background: #636366;
 }
 .grow {
   display: grid;
@@ -365,16 +314,7 @@ ol.card {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--blue);
-}
-.meter.low span {
-  background: var(--red);
-}
-.meter.mid span {
-  background: var(--orange);
-}
-.meter.high span {
-  background: var(--green);
+  background: var(--blue-solid);
 }
 .ring {
   display: grid;
@@ -397,7 +337,7 @@ ol.card {
   stroke: var(--fill);
 }
 .ring .arc {
-  stroke: var(--blue);
+  stroke: var(--blue-solid);
   stroke-linecap: round;
 }
 .ring div {
@@ -483,6 +423,7 @@ ol.card {
   bottom: 0;
   display: grid;
   padding: 12px 0;
+  background: var(--bg);
 }
 .start button:disabled {
   opacity: 0.4;
@@ -674,31 +615,8 @@ summary {
   max-width: 100%;
 }
 
-/* Phones: the navigation becomes a tab bar */
+/* Phones */
 @media (max-width: 640px) {
-  #menu {
-    position: fixed;
-    inset: auto 0 0;
-    justify-content: space-around;
-    gap: 0;
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--separator);
-    border-bottom: 0;
-  }
-  #menu a {
-    flex-direction: column;
-    justify-content: center;
-    gap: 0;
-    min-height: 48px;
-    padding: 2px 6px;
-    font-size: 11px;
-  }
-  #menu a[data-active] {
-    background: none;
-  }
-  main {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
-  }
   h1 {
     font-size: 28px;
   }

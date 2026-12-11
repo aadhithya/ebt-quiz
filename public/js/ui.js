@@ -59,9 +59,9 @@ export function ring(value, text, caption) {
   );
 }
 
-export function meter(value, tone = "") {
+export function meter(value) {
   const fill = h("span", {});
   // Set through the style object: the content security policy blocks style attributes.
   fill.style.width = `${Math.round(value * 100)}%`;
-  return h("span", { class: `meter ${tone}`, "aria-hidden": "true" }, fill);
+  return h("span", { class: "meter", "aria-hidden": "true" }, fill);
 }
