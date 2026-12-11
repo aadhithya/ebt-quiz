@@ -195,3 +195,24 @@ export function daysUntil(date, now = new Date()) {
   const today = new Date(now).setHours(0, 0, 0, 0);
   return Math.round((new Date(`${date}T00:00:00`) - today) / 86400000);
 }
+
+// The test date is typed day first and stored as "YYYY-MM-DD".
+export function maskDate(text) {
+  const digits = text.replace(/\D/g, "").slice(0, 8);
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
+}
+
+// "DD/MM/YY" or "DD/MM/YYYY" to "YYYY-MM-DD"; "" if it is not a real date.
+export function parseDate(text) {
+  const match = /^(\d\d)\/(\d\d)\/(\d\d|20\d\d)$/.exec(text);
+  if (!match) return "";
+  const [, day, month, short] = match;
+  const year = short.length === 2 ? `20${short}` : short;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const real = date.getUTCMonth() === month - 1 && date.getUTCDate() === Number(day);
+  return real ? `${year}-${month}-${day}` : "";
+}
+
+export function showDate(iso) {
+  return iso ? `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}` : "";
+}
