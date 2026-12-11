@@ -1,6 +1,8 @@
-// Makes the installed app work offline. Online, the network always wins, so an update
-// shows up on the next load without any cache versioning.
-const CACHE = "ebt";
+// Makes the app open instantly and work offline: everything is served from this device.
+// A release gets a cache of its own, filled completely before it takes over, so old and new
+// files never mix. The page already open keeps running; the next launch shows the update.
+const BUILD = "f96d7bd-1797000123"; // stamped by every build and deploy
+const CACHE = `ebt-${BUILD}`;
 const FILES = [
   "./",
   "index.html",
@@ -38,23 +40,6 @@ const FILES = [
   "icons/icon-512.png",
 ];
 
-// Pictures only change with a new release, which downloads them all again, so they come
-// straight from the cache. Code and data still ask the network first.
-async function cacheFirst(request) {
-  const cache = await caches.open(CACHE);
-  return (await cache.match(request)) ?? networkFirst(request);
-}
-
-// Drop files that a release no longer uses.
-async function prune() {
-  const cache = await caches.open(CACHE);
-  const questions = await (await cache.match("data/questions.json")).json();
-  const used = [...FILES, ...questions.map((q) => q.image).filter(Boolean)];
-  const keep = new Set(used.map((path) => new URL(path, self.location).href));
-  const stale = (await cache.keys()).filter((request) => !keep.has(request.url));
-  await Promise.all(stale.map((request) => cache.delete(request)));
-}
-
 async function precache() {
   const cache = await caches.open(CACHE);
   // "reload" skips the browser's HTTP cache, so an update never stores stale copies.
@@ -65,29 +50,25 @@ async function precache() {
   await download(questions.filter((q) => q.image).map((q) => q.image));
 }
 
-async function networkFirst(request) {
+// Earlier releases leave their caches behind.
+async function removeOldCaches() {
+  const names = await caches.keys();
+  await Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)));
+}
+
+async function fromDevice(request) {
   const cache = await caches.open(CACHE);
-  try {
-    const response = await fetch(request, { cache: "no-cache" });
-    if (response.ok) await cache.put(request, response.clone());
-    return response;
-  } catch (error) {
-    const saved = await cache.match(request, { ignoreSearch: true });
-    if (saved) return saved;
-    throw error;
-  }
+  return (await cache.match(request, { ignoreSearch: true })) ?? fetch(request);
 }
 
 self.addEventListener("install", (event) => {
   event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) =>
-  event.waitUntil(prune().then(() => self.clients.claim())),
+  event.waitUntil(removeOldCaches().then(() => self.clients.claim())),
 );
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  const picture = /\/(img|flags|icons)\//.test(new URL(request.url).pathname);
-  event.respondWith(picture ? cacheFirst(request) : networkFirst(request));
+  event.respondWith(fromDevice(request));
 });
-// build 2d5e0e8

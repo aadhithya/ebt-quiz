@@ -1350,7 +1350,15 @@ window.addEventListener("beforeinstallprompt", (event) => {
 async function start() {
   applyTheme();
   // Only available over https or on localhost; the app works without it.
-  navigator.serviceWorker?.register("sw.js").catch(() => {});
+  navigator.serviceWorker
+    ?.register("sw.js")
+    .then((registration) => {
+      // An installed app is often only resumed, which does not look for a new release.
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) registration.update().catch(() => {});
+      });
+    })
+    .catch(() => {});
   const get = async (url) => {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
