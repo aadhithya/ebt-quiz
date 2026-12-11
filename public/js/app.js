@@ -212,13 +212,13 @@ function banner(all, seen) {
     title = `${days} ${days === 1 ? "day" : "days"} until your test`;
     line = unseen
       ? `About ${Math.ceil(unseen / days)} new questions a day to see them all.`
-      : "You have seen every question. Nice work! Now clear those mistakes.";
+      : "You have seen every question. Keep your mistakes at zero.";
   } else if (days === 0) {
     title = "Your test is today";
-    line = "You have got this. Viel Erfolg!";
+    line = "Viel Erfolg!";
   } else if (days < 0) {
-    title = "How did your test go?";
-    line = "We hope it went well. If there is another one coming, set a new date.";
+    title = "Your test date has passed";
+    line = "Set a new date if you have another one coming.";
   }
   return h(
     "section",
@@ -461,7 +461,7 @@ function welcomeAbout() {
   return [
     h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
     h("h1", {}, "Willkommen!"),
-    h("p", {}, `Great to have you at ${APP_NAME}. Tell us a little about you, or just skip ahead.`),
+    h("p", {}, "Everything here is optional, and you can change it later in Settings."),
     h("div", { class: "card form" }, h("label", {}, "Your name", nameInput())),
     h(
       "div",
@@ -520,11 +520,11 @@ function welcomeState() {
     return button;
   });
   return [
-    h("h1", {}, "Where do you call home?"),
+    h("h1", {}, "Where do you live?"),
     h(
       "p",
       {},
-      "Your test has a few questions about your federal state, so we will practise those with you.",
+      "Your test includes questions about your federal state. You can change this later in Settings.",
     ),
     h("div", { class: "choices", role: "group", "aria-label": "Federal state" }, buttons),
     h(
@@ -542,13 +542,12 @@ const SESSIONS = {
   mistakes: {
     title: "Mistakes",
     ids: () => shuffle(myPool().filter((q) => isMistake(progress.stats[q.id]))),
-    empty: `All clear! A question you miss waits here until you get it right ${CLEAR_STREAK} times in a row.`,
+    empty: `Nothing to repeat. A missed question appears here until you answer it correctly ${CLEAR_STREAK} times in a row.`,
   },
   bookmarks: {
     title: "Saved questions",
     ids: () => myPool().filter((q) => progress.bookmarks.includes(q.id)),
-    empty:
-      "Nothing saved yet. Tap the bookmark on any tricky question and it will wait for you here.",
+    empty: "No saved questions yet. Use the bookmark icon on any question to save it.",
   },
   topic: {
     title: "Topic practice",
