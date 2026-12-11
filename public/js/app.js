@@ -664,15 +664,16 @@ function goTo(index) {
   render();
 }
 
-function explanation(q) {
+function explanation(q, answered) {
   const language = progress.settings.explain;
   const text = explanations[language]?.[q.id];
   if (!text) return null;
-  const open = opened.has(q.id);
+  const open = answered && opened.has(q.id);
   const toggle = h(
     "button",
     {
       class: "reveal",
+      disabled: !answered,
       "aria-expanded": String(open),
       onclick: () => {
         if (open) opened.delete(q.id);
@@ -709,7 +710,7 @@ function explanation(q) {
   );
 }
 
-function questionCard(q, { chosen, reveal, onChoose }) {
+function questionCard(q, { chosen, reveal, onChoose, explain = reveal }) {
   const marked = progress.bookmarks.includes(q.id);
   const mark = () => {
     toggleBookmark(progress, q.id);
@@ -719,9 +720,10 @@ function questionCard(q, { chosen, reveal, onChoose }) {
   keys.b = mark;
   const options = q.options.map((text, i) => {
     let state = chosen === i ? "chosen" : "";
-    let note = null;
-    if (reveal && i === q.correct) [state, note] = ["right", "✓ Correct"];
-    else if (reveal && chosen === i) [state, note] = ["wrong", "✗ Your answer"];
+    let mark = String(i + 1);
+    let note = null; // read out by screen readers; sighted users see the colour and the mark
+    if (reveal && i === q.correct) [state, mark, note] = ["right", "✓", "Correct"];
+    else if (reveal && chosen === i) [state, mark, note] = ["wrong", "✗", "Your answer, wrong"];
     if (onChoose) keys[String(i + 1)] = () => onChoose(i);
     return h(
       "button",
@@ -732,9 +734,9 @@ function questionCard(q, { chosen, reveal, onChoose }) {
         "aria-pressed": String(chosen === i),
         onclick: () => onChoose(i),
       },
-      h("span", { class: "key", "aria-hidden": "true" }, String(i + 1)),
+      h("span", { class: "key", "aria-hidden": "true" }, mark),
       h("span", { class: "text" }, text),
-      note && h("span", { class: "note", lang: "en" }, note),
+      note && h("span", { class: "hidden-text", lang: "en" }, note),
     );
   });
   return h(
@@ -759,7 +761,7 @@ function questionCard(q, { chosen, reveal, onChoose }) {
     h("h2", { lang: "de" }, q.question),
     q.image && h("img", { src: q.image, alt: "Illustration for this question" }),
     h("div", { class: "options" }, options),
-    reveal && explanation(q),
+    explain && explanation(q, reveal),
   );
 }
 
@@ -868,6 +870,7 @@ function practice() {
       chosen: chosen[q.id],
       reveal: answered,
       onChoose: answered ? null : choose,
+      explain: true,
     }),
     pager(index, ids.length, goTo, { finish }),
     h("details", {}, h("summary", {}, "Jump to a question"), overview(ids, index, dotClass, goTo)),
