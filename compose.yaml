@@ -1,0 +1,7 @@
+services:
+  app:
+    build: .
+    ports:
+      # Only this computer by default. HOST=0.0.0.0 also allows phones on your network.
+      - "${HOST:-127.0.0.1}:${PORT:-8080}:80"
+    restart: unless-stopped

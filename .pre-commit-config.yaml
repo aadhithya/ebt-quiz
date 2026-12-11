@@ -1,0 +1,19 @@
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint and format check
+        entry: make lint
+        language: system
+        pass_filenames: false
+      - id: test
+        name: tests
+        entry: make test
+        language: system
+        pass_filenames: false
+      - id: conventional-commit
+        name: conventional commit message
+        entry: sh tools/check_commit_msg.sh
+        language: system
+        stages: [commit-msg]

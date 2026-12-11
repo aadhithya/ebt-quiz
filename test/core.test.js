@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { test } from "node:test";
+import {
+  STATES,
+  buildMock,
+  finishMock,
+  freshProgress,
+  isMistake,
+  mostMissed,
+  normalise,
+  pool,
+  recordAnswer,
+  toggleBookmark,
+  topicStats,
+} from "../public/js/core.js";
+
+const read = (path) => JSON.parse(readFileSync(new URL(`../public/${path}`, import.meta.url)));
+const questions = read("data/questions.json");
+const topics = read("data/topics.json");
+const byId = new Map(questions.map((q) => [q.id, q]));
+
+test("the catalogue is complete and well formed", () => {
+  assert.equal(questions.length, 460);
+  assert.equal(byId.size, 460);
+  for (const q of questions) {
+    assert.equal(q.options.length, 4, q.id);
+    assert.ok([0, 1, 2, 3].includes(q.correct), q.id);
+    if (q.image) assert.ok(existsSync(new URL(`../public/${q.image}`, import.meta.url)), q.id);
+    if (!q.state) assert.ok(topics.labels[topics.questions[q.id]], q.id);
+  }
+  for (const state of Object.keys(STATES)) assert.equal(pool(questions, state).length, 310);
+});
+
+test("every question has a German and an English explanation", () => {
+  for (const language of ["de", "en"]) {
+    const texts = read(`data/explanations.${language}.json`);
+    assert.equal(Object.keys(texts).length, 460);
+    for (const q of questions) assert.ok(texts[q.id]?.length > 20, `${language} ${q.id}`);
+  }
+});
+
+test("a mock test has 30 general and 3 state questions without repeats", () => {
+  const ids = buildMock(questions, "BY");
+  assert.equal(new Set(ids).size, 33);
+  assert.equal(ids.filter((id) => byId.get(id).state === null).length, 30);
+  assert.equal(ids.filter((id) => byId.get(id).state === "BY").length, 3);
+});
+
+test("a mistake clears after two correct answers in a row", () => {
+  const p = freshProgress();
+  recordAnswer(p, "1", false);
+  recordAnswer(p, "1", true);
+  assert.ok(isMistake(p.stats["1"]));
+  recordAnswer(p, "1", true);
+  assert.ok(!isMistake(p.stats["1"]));
+  recordAnswer(p, "1", false);
+  assert.ok(isMistake(p.stats["1"]));
+});
+
+test("finishing a mock scores it and skips unanswered questions in statistics", () => {
+  const p = freshProgress();
+  const wrong = (byId.get("2").correct + 1) % 4;
+  p.activeMock = {
+    ids: ["1", "2", "3"],
+    answers: { 1: byId.get("1").correct, 2: wrong },
+    index: 0,
+    startedAt: 0,
+  };
+  const result = finishMock(p, byId, 90_000);
+  assert.equal(result.score, 1);
+  assert.equal(result.seconds, 90);
+  assert.equal(p.activeMock, null);
+  assert.deepEqual(Object.keys(p.stats), ["1", "2"]);
+});
+
+test("bookmarks toggle", () => {
+  const p = freshProgress();
+  toggleBookmark(p, "5");
+  assert.deepEqual(p.bookmarks, ["5"]);
+  toggleBookmark(p, "5");
+  assert.deepEqual(p.bookmarks, []);
+});
+
+test("statistics put the weakest topic first", () => {
+  const p = freshProgress();
+  recordAnswer(p, "1", true); // rights
+  recordAnswer(p, "151", false); // postwar
+  const rows = topicStats(pool(questions, "BY"), topics, p);
+  assert.equal(rows[0].key, "postwar");
+  assert.equal(rows[1].key, "rights");
+  assert.equal(rows.at(-1).accuracy, null);
+  assert.deepEqual(
+    mostMissed(questions, p).map((q) => q.id),
+    ["151"],
+  );
+});
+
+test("normalise keeps good data and drops bad data", () => {
+  const p = freshProgress();
+  p.settings = { state: "BE", theme: "light", explain: "de" };
+  recordAnswer(p, "1", false);
+  assert.deepEqual(normalise(JSON.parse(JSON.stringify(p))), p);
+  assert.deepEqual(normalise(null), freshProgress());
+  const bad = normalise({
+    version: 1,
+    settings: { state: "toString" },
+    stats: { 1: { right: "x" } },
+    bookmarks: [1],
+    mocks: [{}],
+    activeMock: {},
+  });
+  assert.deepEqual(bad, freshProgress());
+});

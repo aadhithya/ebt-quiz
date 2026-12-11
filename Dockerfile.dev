@@ -1,0 +1,4 @@
+FROM node:22-alpine
+RUN apk add --no-cache ruff && npm install -g eslint@9 prettier@3
+ENV HOME=/tmp npm_config_cache=/tmp/npm RUFF_CACHE_DIR=/tmp/ruff
+WORKDIR /app

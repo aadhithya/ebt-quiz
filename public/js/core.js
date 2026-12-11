@@ -1,0 +1,190 @@
+// Pure quiz logic: no DOM, no storage. Everything here is covered by test/core.test.js.
+
+export const STATES = {
+  BW: "Baden-Württemberg",
+  BY: "Bayern",
+  BE: "Berlin",
+  BB: "Brandenburg",
+  HB: "Bremen",
+  HH: "Hamburg",
+  HE: "Hessen",
+  MV: "Mecklenburg-Vorpommern",
+  NI: "Niedersachsen",
+  NW: "Nordrhein-Westfalen",
+  RP: "Rheinland-Pfalz",
+  SL: "Saarland",
+  SN: "Sachsen",
+  ST: "Sachsen-Anhalt",
+  SH: "Schleswig-Holstein",
+  TH: "Thüringen",
+};
+
+export const EXAM = {
+  general: 30,
+  regional: 3,
+  minutes: 60,
+  passNaturalisation: 17,
+  passOrientation: 15,
+};
+
+// A missed question leaves the mistakes list after this many correct answers in a row.
+export const CLEAR_STREAK = 2;
+
+export function freshProgress() {
+  return {
+    version: 1,
+    settings: { state: "BY", theme: "dark", explain: "en" },
+    stats: {},
+    bookmarks: [],
+    mocks: [],
+    cursor: {},
+    activeMock: null,
+  };
+}
+
+// Accept stored or imported data, dropping anything that has the wrong shape.
+export function normalise(data) {
+  const clean = freshProgress();
+  if (!isObject(data) || data.version !== 1) return clean;
+  const { settings, stats, bookmarks, mocks, cursor, activeMock } = data;
+  if (isObject(settings)) {
+    if (Object.hasOwn(STATES, settings.state)) clean.settings.state = settings.state;
+    if (settings.theme === "light") clean.settings.theme = "light";
+    if (settings.explain === "de") clean.settings.explain = "de";
+  }
+  if (isObject(stats)) {
+    for (const [id, s] of Object.entries(stats)) {
+      if (isObject(s) && [s.right, s.wrong, s.streak].every(Number.isInteger)) {
+        clean.stats[id] = { right: s.right, wrong: s.wrong, streak: s.streak };
+      }
+    }
+  }
+  if (Array.isArray(bookmarks)) {
+    clean.bookmarks = bookmarks.filter((id) => typeof id === "string");
+  }
+  if (Array.isArray(mocks)) {
+    clean.mocks = mocks.filter(
+      (m) => isObject(m) && [m.at, m.score, m.total].every(Number.isFinite),
+    );
+  }
+  if (isObject(cursor)) {
+    for (const [key, id] of Object.entries(cursor)) {
+      if (typeof id === "string") clean.cursor[key] = id;
+    }
+  }
+  if (
+    isObject(activeMock) &&
+    Array.isArray(activeMock.ids) &&
+    isObject(activeMock.answers) &&
+    Number.isFinite(activeMock.startedAt) &&
+    Number.isInteger(activeMock.index)
+  ) {
+    clean.activeMock = activeMock;
+  }
+  return clean;
+}
+
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+export const generalQuestions = (questions) => questions.filter((q) => q.state === null);
+
+export const stateQuestions = (questions, state) => questions.filter((q) => q.state === state);
+
+// The 310 questions that matter to someone living in `state`.
+export const pool = (questions, state) => [
+  ...generalQuestions(questions),
+  ...stateQuestions(questions, state),
+];
+
+export function shuffle(items, random = Math.random) {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export function buildMock(questions, state, random = Math.random) {
+  return [
+    ...shuffle(generalQuestions(questions), random).slice(0, EXAM.general),
+    ...shuffle(stateQuestions(questions, state), random).slice(0, EXAM.regional),
+  ].map((q) => q.id);
+}
+
+export function recordAnswer(progress, id, isRight) {
+  const s = progress.stats[id] ?? { right: 0, wrong: 0, streak: 0 };
+  progress.stats[id] = {
+    right: s.right + (isRight ? 1 : 0),
+    wrong: s.wrong + (isRight ? 0 : 1),
+    streak: isRight ? s.streak + 1 : 0,
+  };
+}
+
+export const isMistake = (stat) => Boolean(stat) && stat.wrong > 0 && stat.streak < CLEAR_STREAK;
+
+export function toggleBookmark(progress, id) {
+  const at = progress.bookmarks.indexOf(id);
+  if (at === -1) progress.bookmarks.push(id);
+  else progress.bookmarks.splice(at, 1);
+}
+
+// Score the running mock, add its answers to the statistics and store the result.
+export function finishMock(progress, byId, now) {
+  const mock = progress.activeMock;
+  let score = 0;
+  for (const id of mock.ids) {
+    const chosen = mock.answers[id];
+    if (chosen === undefined) continue; // unanswered: no point, but nothing learned either
+    const isRight = chosen === byId.get(id).correct;
+    if (isRight) score++;
+    recordAnswer(progress, id, isRight);
+  }
+  const result = {
+    at: now,
+    score,
+    total: mock.ids.length,
+    seconds: Math.min(Math.round((now - mock.startedAt) / 1000), EXAM.minutes * 60),
+    ids: mock.ids,
+    answers: mock.answers,
+  };
+  progress.mocks.push(result);
+  progress.activeMock = null;
+  return result;
+}
+
+export const topicOf = (question, topics) =>
+  question.state ? "regional" : topics.questions[question.id];
+
+// Per-topic accuracy, weakest first; topics with no answers yet go last.
+export function topicStats(questions, topics, progress) {
+  const rows = new Map();
+  for (const q of questions) {
+    const key = topicOf(q, topics);
+    if (!rows.has(key)) {
+      rows.set(key, { key, label: topics.labels[key], total: 0, seen: 0, right: 0, wrong: 0 });
+    }
+    const row = rows.get(key);
+    row.total++;
+    const s = progress.stats[q.id];
+    if (!s) continue;
+    row.seen++;
+    row.right += s.right;
+    row.wrong += s.wrong;
+  }
+  return [...rows.values()]
+    .map((row) => {
+      const answers = row.right + row.wrong;
+      return { ...row, accuracy: answers ? row.right / answers : null };
+    })
+    .sort((a, b) => (a.accuracy ?? 2) - (b.accuracy ?? 2));
+}
+
+export function mostMissed(questions, progress, limit = 10) {
+  return questions
+    .filter((q) => progress.stats[q.id]?.wrong > 0)
+    .sort((a, b) => progress.stats[b.id].wrong - progress.stats[a.id].wrong)
+    .slice(0, limit);
+}
