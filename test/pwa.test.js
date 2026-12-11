@@ -6,7 +6,7 @@ const url = (path) => new URL(`../public/${path}`, import.meta.url);
 const worker = readFileSync(url("sw.js"), "utf8");
 
 test("the offline cache lists every script and data file, and only existing files", () => {
-  for (const folder of ["js", "data"]) {
+  for (const folder of ["js", "data", "flags"]) {
     for (const name of readdirSync(url(folder))) {
       assert.ok(worker.includes(`"${folder}/${name}"`), `${folder}/${name} missing from sw.js`);
     }

@@ -138,3 +138,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Pretzel icon: [Germany icons created by MEDZ - Flaticon](https://www.flaticon.com/free-icons/germany),
 used with attribution under Flaticon's licence. It is **not** covered by this project's MIT
 licence. If you fork this project, use your own icon or get it from Flaticon yourself.
+
+## State flags (public/flags/)
+
+Flags of the German federal states from Wikimedia Commons, each marked public domain there,
+rendered as small images. Official emblems shown on some flags remain subject to the rules
+on their use; they appear here only to identify each state, and imply no official status.
