@@ -782,9 +782,6 @@ a.row:focus-visible {
   }
 }
 
-.figures + .tile {
-  margin-top: 10px;
-}
 .hero .link {
   color: var(--on-container);
   text-decoration: underline;
