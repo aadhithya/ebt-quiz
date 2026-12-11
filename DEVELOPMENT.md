@@ -19,6 +19,11 @@ Docker.
 If port 8080 is taken: `PORT=8090 make up`. Progress is stored per address, so export it
 first if you already have some.
 
+## Version
+
+The About section shows the version from `public/js/version.js` (raise it for each release)
+and the date the site was built.
+
 ## Updating the questions
 
 BAMF revises the catalogue from time to time (for example after elections). To fetch the

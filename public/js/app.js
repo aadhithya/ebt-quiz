@@ -18,6 +18,7 @@ import {
   topicStats,
 } from "./core.js";
 import { h, icon, meter, ring } from "./ui.js";
+import { BUILT, VERSION } from "./version.js";
 
 const STORAGE_KEY = "ebt-progress";
 const ICON_CREDIT = "https://www.flaticon.com/free-icons/germany";
@@ -734,12 +735,10 @@ function settings() {
 }
 
 function about() {
+  const longDate = (date) =>
+    date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const [day, month, year] = catalog.edition.split(".").map(Number);
-  const edition = new Date(year, month - 1, day).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const edition = longDate(new Date(year, month - 1, day));
   const fact = (name, value) =>
     h("div", { class: "row" }, h("span", {}, name), h("span", { class: "value" }, value));
   const link = (name, value, href) =>
@@ -760,6 +759,8 @@ function about() {
     ),
     section(
       "General",
+      fact("Version", VERSION),
+      BUILT && fact("Built", longDate(new Date(`${BUILT}T00:00:00`))),
       link("Open source", "GitHub", "https://github.com/aadhithya/ebt-quiz"),
       link("Made by", "asankar.de", "https://asankar.de"),
       link("App icon", "MEDZ on Flaticon", ICON_CREDIT),

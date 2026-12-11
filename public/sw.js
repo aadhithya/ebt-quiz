@@ -10,6 +10,7 @@ const FILES = [
   "js/core.js",
   "js/icons.js",
   "js/ui.js",
+  "js/version.js",
   "data/catalog.json",
   "data/questions.json",
   "data/topics.json",
