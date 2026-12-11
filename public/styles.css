@@ -916,10 +916,11 @@ main:has(.dock) {
   display: none;
 }
 .share {
-  width: 100%;
-  min-height: 56px;
-  margin-top: 20px;
-  font-size: 18px;
+  display: flex;
+  width: fit-content;
+  min-height: 48px;
+  margin: 20px auto 0;
+  padding: 8px 28px;
   font-weight: 700;
 }
 .install .tile {
