@@ -7,7 +7,8 @@ the "Leben in Deutschland" test. Unofficial.
 - Mock tests in the real format: 30 general + 3 state questions, 60 minutes
 - Bookmarks, and a list of the questions you got wrong
 - Statistics by topic
-- An explanation in English or German after each answer and in the mock test review
+- An optional explanation in English or German after each answer and in the mock test review
+- Asks for your federal state on the first visit
 - All 16 states, dark (default) and light themes, works on phones
 
 ## Run
@@ -17,7 +18,7 @@ Needs Docker.
     make up      # or: docker compose up -d --build
 
 Open http://localhost:8080. Stop with `make down`. Choose your state under Settings
-(default: Bayern). If the port is taken: `PORT=8090 make up`.
+(you are asked on first visit). If the port is taken: `PORT=8090 make up`.
 
 ### On your phone
 

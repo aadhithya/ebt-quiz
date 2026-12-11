@@ -33,7 +33,7 @@ export const CLEAR_STREAK = 2;
 export function freshProgress() {
   return {
     version: 1,
-    settings: { state: "BY", theme: "dark", explain: "en" },
+    settings: { state: "BY", theme: "dark", explain: "en", onboarded: false },
     stats: {},
     bookmarks: [],
     mocks: [],
@@ -51,6 +51,7 @@ export function normalise(data) {
     if (Object.hasOwn(STATES, settings.state)) clean.settings.state = settings.state;
     if (settings.theme === "light") clean.settings.theme = "light";
     if (settings.explain === "de") clean.settings.explain = "de";
+    clean.settings.onboarded = settings.onboarded === true;
   }
   if (isObject(stats)) {
     for (const [id, s] of Object.entries(stats)) {

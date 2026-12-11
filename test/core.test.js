@@ -98,7 +98,7 @@ test("statistics put the weakest topic first", () => {
 
 test("normalise keeps good data and drops bad data", () => {
   const p = freshProgress();
-  p.settings = { state: "BE", theme: "light", explain: "de" };
+  p.settings = { state: "BE", theme: "light", explain: "de", onboarded: true };
   recordAnswer(p, "1", false);
   assert.deepEqual(normalise(JSON.parse(JSON.stringify(p))), p);
   assert.deepEqual(normalise(null), freshProgress());

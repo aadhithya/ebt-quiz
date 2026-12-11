@@ -17,6 +17,7 @@ import {
   topicOf,
   topicStats,
 } from "./core.js";
+import { h, icon, meter, ring } from "./ui.js";
 
 const STORAGE_KEY = "ebt-progress";
 const main = document.querySelector("main");
@@ -29,6 +30,7 @@ let progress = load();
 let session = null; // the practice run on screen
 let timer = null;
 let keys = {}; // keyboard shortcuts of the current screen
+const opened = new Set(); // question ids whose explanation the user asked to see
 
 function load() {
   try {
@@ -46,19 +48,6 @@ function save() {
   }
 }
 
-// Build an element. Text is always set as text, never parsed as HTML.
-function h(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props)) {
-    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
-    else if (value !== false && value !== null && value !== undefined) {
-      node.setAttribute(key, value === true ? "" : value);
-    }
-  }
-  node.append(...children.flat().filter((c) => c !== null && c !== false && c !== undefined));
-  return node;
-}
-
 const percent = (value) => `${Math.round(value * 100)}%`;
 const myState = () => progress.settings.state;
 const myPool = () => pool(questions, myState());
@@ -70,8 +59,41 @@ function applyTheme() {
 
 // ---------- screens ----------
 
-function tile(href, title, detail) {
-  return h("a", { class: "card tile", href }, h("strong", {}, title), h("span", {}, detail));
+const backHome = () => h("a", { class: "back", href: "#/" }, icon("back"), "Home");
+
+function tile(href, symbol, title, detail) {
+  return h(
+    "a",
+    { class: "card tile", href },
+    h("span", { class: "badge" }, icon(symbol)),
+    h("span", { class: "grow" }, h("strong", {}, title), h("span", {}, detail)),
+    icon("chevron"),
+  );
+}
+
+// A clickable topic with its accuracy; used on the home and statistics screens.
+function topicRow(row) {
+  const { accuracy } = row;
+  let tone = "";
+  if (accuracy !== null) tone = accuracy < 0.5 ? "low" : accuracy < 0.8 ? "mid" : "high";
+  return h(
+    "a",
+    { class: "card topic", href: `#/practice/topic/${row.key}` },
+    h(
+      "span",
+      { class: "grow" },
+      h("strong", {}, row.label),
+      h(
+        "span",
+        {},
+        accuracy === null
+          ? `${row.total} questions · not practised yet`
+          : `${percent(accuracy)} correct · ${row.seen} of ${row.total} seen`,
+      ),
+      meter(accuracy ?? 0, tone),
+    ),
+    h("span", { class: "go" }, "Practise", icon("chevron")),
+  );
 }
 
 function home() {
@@ -80,28 +102,86 @@ function home() {
   const wrong = all.filter((q) => isMistake(progress.stats[q.id])).length;
   const marked = all.filter((q) => progress.bookmarks.includes(q.id)).length;
   const last = progress.mocks.at(-1);
+  const order = Object.keys(topics.labels);
+  const rows = topicStats(all, topics, progress).sort(
+    (a, b) => order.indexOf(a.key) - order.indexOf(b.key),
+  );
   return [
-    h("h1", {}, "Einbürgerungstest trainer"),
     h(
-      "p",
-      { class: "muted" },
-      `${STATES[myState()]} · ${seen} of ${all.length} questions practised`,
+      "section",
+      { class: "card hero" },
+      ring(seen / all.length, `${seen}`, `of ${all.length}`),
+      h(
+        "div",
+        {},
+        h("h1", {}, "Einbürgerungstest trainer"),
+        h("p", { class: "muted" }, `${STATES[myState()]} · questions practised so far`),
+        h("a", { class: "button primary", href: "#/practice/all" }, "Continue practising"),
+      ),
     ),
-    h("progress", { max: all.length, value: seen, "aria-label": "Questions practised" }),
     h(
       "div",
       { class: "grid" },
-      tile("#/practice/all", "All 300 in order", "Pick up where you left off"),
-      tile("#/practice/state", `${STATES[myState()]} questions`, "The 10 for your state"),
+      tile("#/practice/all", "list", "All 300 in order", "Pick up where you left off"),
+      tile("#/practice/state", "pin", `${STATES[myState()]} questions`, "The 10 for your state"),
       tile(
         "#/mock",
+        "clock",
         progress.activeMock ? "Resume mock test" : "Mock test",
         last ? `Last result: ${last.score}/${last.total}` : "33 questions, 60 minutes",
       ),
-      tile("#/practice/mistakes", "Mistakes", `${wrong} to practise again`),
-      tile("#/practice/bookmarks", "Bookmarks", `${marked} saved`),
-      tile("#/stats", "Statistics", "Find your weak areas"),
+      tile("#/practice/mistakes", "repeat", "Mistakes", `${wrong} to practise again`),
+      tile("#/practice/bookmarks", "bookmark", "Bookmarks", `${marked} saved`),
+      tile("#/stats", "chart", "Statistics", "Find your weak areas"),
     ),
+    h("h2", {}, "Practise by topic"),
+    h("div", { class: "grid wide" }, rows.map(topicRow)),
+  ];
+}
+
+function welcome() {
+  // Preselect only if this browser already has progress from before this screen existed.
+  let picked = Object.keys(progress.stats).length ? myState() : null;
+  const go = h(
+    "button",
+    {
+      class: "primary",
+      disabled: !picked,
+      onclick: () => {
+        if (picked !== myState()) delete progress.cursor.state;
+        progress.settings.state = picked;
+        progress.settings.onboarded = true;
+        save();
+        render();
+      },
+    },
+    "Start practising",
+  );
+  const buttons = Object.entries(STATES).map(([code, name]) => {
+    const button = h(
+      "button",
+      {
+        class: "choice",
+        "aria-pressed": String(code === picked),
+        onclick: () => {
+          picked = code;
+          for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+          go.disabled = false;
+        },
+      },
+      name,
+    );
+    return button;
+  });
+  return [
+    h("h1", {}, "Willkommen!"),
+    h(
+      "p",
+      {},
+      "Which federal state do you live in? Your test includes questions about it. You can change this later in Settings.",
+    ),
+    h("div", { class: "choices", role: "group", "aria-label": "Federal state" }, buttons),
+    h("div", { class: "start" }, go),
   ];
 }
 
@@ -116,7 +196,7 @@ const SESSIONS = {
   bookmarks: {
     title: "Bookmarks",
     ids: () => myPool().filter((q) => progress.bookmarks.includes(q.id)),
-    empty: "No bookmarks yet. Use the ☆ button on any question.",
+    empty: "No bookmarks yet. Use the bookmark icon on any question.",
   },
   topic: {
     title: "Topic practice",
@@ -147,6 +227,21 @@ function explanation(q) {
   const language = progress.settings.explain;
   const text = explanations[language]?.[q.id];
   if (!text) return null;
+  const open = opened.has(q.id);
+  const toggle = h(
+    "button",
+    {
+      class: "reveal",
+      "aria-expanded": String(open),
+      onclick: () => {
+        if (open) opened.delete(q.id);
+        else opened.add(q.id);
+        render({ keepScroll: true });
+      },
+    },
+    open ? "Hide explanation" : "Show explanation",
+  );
+  if (!open) return h("section", { class: "explanation" }, toggle);
   const choice = (code, name) =>
     h(
       "button",
@@ -163,7 +258,7 @@ function explanation(q) {
   return h(
     "section",
     { class: "explanation" },
-    h("header", {}, h("h3", {}, "Explanation"), choice("en", "English"), choice("de", "Deutsch")),
+    h("header", {}, toggle, choice("en", "English"), choice("de", "Deutsch")),
     h("p", { lang: language }, text),
   );
 }
@@ -205,8 +300,14 @@ function questionCard(q, { chosen, reveal, onChoose }) {
       h("span", { class: "muted" }, `${label(q)} · ${topics.labels[topicOf(q, topics)]}`),
       h(
         "button",
-        { class: "star", "aria-pressed": String(marked), onclick: mark },
-        marked ? "★ Bookmarked" : "☆ Bookmark",
+        {
+          class: "bookmark",
+          "aria-label": "Bookmark",
+          title: marked ? "Remove bookmark" : "Bookmark this question",
+          "aria-pressed": String(marked),
+          onclick: mark,
+        },
+        icon("bookmark"),
       ),
     ),
     h("h2", { lang: "de" }, q.question),
@@ -216,15 +317,19 @@ function questionCard(q, { chosen, reveal, onChoose }) {
   );
 }
 
-function pager(index, count, go, extra) {
+// `finish`, if given, replaces "Next" on the last question.
+function pager(index, count, go, { middle, finish } = {}) {
+  const last = index === count - 1;
   keys.ArrowLeft = () => index > 0 && go(index - 1);
-  keys.ArrowRight = () => index < count - 1 && go(index + 1);
+  keys.ArrowRight = () => !last && go(index + 1);
   return h(
     "nav",
     { class: "pager" },
     h("button", { disabled: index === 0, onclick: () => go(index - 1) }, "← Back"),
-    extra,
-    h("button", { disabled: index === count - 1, onclick: () => go(index + 1) }, "Next →"),
+    middle,
+    last && finish
+      ? h("button", { class: "primary", onclick: finish }, "Finish")
+      : h("button", { disabled: last, onclick: () => go(index + 1) }, "Next →"),
   );
 }
 
@@ -247,10 +352,46 @@ function overview(ids, current, classFor, go) {
   );
 }
 
+function summary() {
+  const answered = Object.entries(session.chosen);
+  const right = answered.filter(([id, i]) => byId.get(id).correct === i).length;
+  const again = () => {
+    session = null;
+    opened.clear();
+    render();
+  };
+  return [
+    backHome(),
+    h(
+      "section",
+      { class: "card done" },
+      answered.length > 0 && ring(right / answered.length, `${right}`, `of ${answered.length}`),
+      h("h1", {}, "Set finished"),
+      h(
+        "p",
+        { class: "muted" },
+        answered.length
+          ? `${session.title}: ${right} correct, ${answered.length - right} wrong this time.`
+          : `${session.title}: no questions answered this time.`,
+      ),
+      h(
+        "div",
+        { class: "actions" },
+        h("a", { class: "button primary", href: "#/" }, "Back to home"),
+        h("button", { onclick: again }, "Start again"),
+        answered.length > right &&
+          session.kind !== "mistakes" &&
+          h("a", { class: "button", href: "#/practice/mistakes" }, "Practise mistakes"),
+      ),
+    ),
+  ];
+}
+
 function practice() {
   if (!session.ids.length) {
-    return [h("h1", {}, session.title), h("p", { class: "card" }, session.empty)];
+    return [backHome(), h("h1", {}, session.title), h("p", { class: "card" }, session.empty)];
   }
+  if (session.finished) return summary();
   const { ids, index, chosen } = session;
   const q = byId.get(ids[index]);
   const answered = chosen[q.id] !== undefined;
@@ -261,20 +402,31 @@ function practice() {
     save();
     render({ keepScroll: true });
   };
+  const finish = () => {
+    session.finished = true;
+    // Next visit starts from the first question again.
+    if (session.resumable) {
+      delete progress.cursor[session.kind];
+      save();
+    }
+    render();
+  };
   const dotClass = (id) => {
     const s = progress.stats[id];
     if (!s) return "";
     return s.streak > 0 ? "right" : "wrong";
   };
   return [
+    backHome(),
     h("h1", {}, session.title),
     h("p", { class: "muted" }, `${index + 1} of ${ids.length}`),
+    meter((index + 1) / ids.length),
     questionCard(q, {
       chosen: chosen[q.id],
       reveal: answered,
       onChoose: answered ? null : choose,
     }),
-    pager(index, ids.length, goTo),
+    pager(index, ids.length, goTo, { finish }),
     h("details", {}, h("summary", {}, "Jump to a question"), overview(ids, index, dotClass, goTo)),
   ];
 }
@@ -361,7 +513,9 @@ function mockScreen() {
     h("h1", {}, "Mock test"),
     h("p", { class: "status" }, `${index + 1} of ${ids.length} · ${done} answered · `, time),
     questionCard(q, { chosen: answers[q.id], reveal: false, onChoose: choose }),
-    pager(index, ids.length, go, h("button", { class: "primary", onclick: handIn }, "Hand in")),
+    pager(index, ids.length, go, {
+      middle: h("button", { class: "primary", onclick: handIn }, "Hand in"),
+    }),
     overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
     h("button", { class: "link", onclick: cancel }, "Discard test"),
   ];
@@ -405,44 +559,32 @@ function stats() {
   const answers = rows.reduce((sum, r) => sum + r.right + r.wrong, 0);
   const seen = rows.reduce((sum, r) => sum + r.seen, 0);
   const passed = progress.mocks.filter((m) => m.score >= EXAM.passNaturalisation).length;
-  const figure = (value, text) =>
-    h("div", { class: "card figure" }, h("strong", {}, value), h("span", {}, text));
+  const mocks = progress.mocks.length;
   const missed = mostMissed(all, progress);
+  const figure = (value, text, caption, title) =>
+    h("div", { class: "card figure" }, ring(value, text, caption), h("span", {}, title));
   return [
     h("h1", {}, "Statistics"),
     h(
       "div",
-      { class: "grid" },
-      figure(`${seen}/${all.length}`, "questions practised"),
-      figure(answers ? percent(right / answers) : "–", "answers correct"),
-      figure(`${passed}/${progress.mocks.length}`, "mock tests passed"),
+      { class: "figures" },
+      figure(seen / all.length, `${seen}`, `of ${all.length}`, "Practised"),
+      figure(
+        answers ? right / answers : 0,
+        answers ? percent(right / answers) : "–",
+        "",
+        "Correct",
+      ),
+      figure(mocks ? passed / mocks : 0, `${passed}`, `of ${mocks}`, "Mocks passed"),
     ),
     h("h2", {}, "Topics, weakest first"),
-    h(
-      "div",
-      { class: "card" },
-      rows.map((r) =>
-        h(
-          "a",
-          { class: "topic", href: `#/practice/topic/${r.key}` },
-          h("span", {}, r.label),
-          h(
-            "span",
-            { class: "muted" },
-            r.accuracy === null
-              ? "not practised yet"
-              : `${percent(r.accuracy)} correct · ${r.seen}/${r.total} seen`,
-          ),
-          h("progress", { max: 1, value: r.accuracy ?? 0, "aria-label": `${r.label} accuracy` }),
-        ),
-      ),
-    ),
-    h("p", { class: "muted" }, "Topics are this app's own grouping, not part of the catalogue."),
+    h("p", { class: "muted" }, "Tap a topic to practise it. The grouping is this app's own."),
+    h("div", { class: "grid wide" }, rows.map(topicRow)),
     missed.length > 0 && [
       h("h2", {}, "Most often missed"),
       h(
         "ol",
-        { class: "card" },
+        { class: "card missed" },
         missed.map((q) =>
           h(
             "li",
@@ -453,25 +595,25 @@ function stats() {
         ),
       ),
     ],
-    progress.mocks.length > 0 && [
+    mocks > 0 && [
       h("h2", {}, "Mock test history"),
-      h(
-        "ul",
-        { class: "card" },
-        progress.mocks
-          .map((m, i) =>
+      progress.mocks
+        .map((m, i) => {
+          const ok = m.score >= EXAM.passNaturalisation;
+          return h(
+            "a",
+            { class: "card topic", href: `#/result/${i}` },
             h(
-              "li",
-              {},
-              h(
-                "a",
-                { href: `#/result/${i}` },
-                `${new Date(m.at).toLocaleString()}: ${m.score}/${m.total}`,
-              ),
+              "span",
+              { class: "grow" },
+              h("strong", {}, `${m.score}/${m.total} · ${ok ? "passed" : "not passed"}`),
+              h("span", {}, new Date(m.at).toLocaleString()),
+              meter(m.score / m.total, ok ? "high" : "low"),
             ),
-          )
-          .reverse(),
-      ),
+            h("span", { class: "go" }, "Review", icon("chevron")),
+          );
+        })
+        .reverse(),
     ],
   ];
 }
@@ -504,6 +646,7 @@ function settings() {
       if (data?.version !== 1) throw new Error("not a progress file");
       if (!confirm("Replace your current progress with this file?")) return;
       progress = normalise(data);
+      progress.settings.onboarded = true;
       save();
       applyTheme();
       render();
@@ -578,7 +721,11 @@ function render({ keepScroll = false } = {}) {
   const route = location.hash.replace(/^#\/?/, "");
   const [page, kind, arg] = route.split("/");
   let view;
-  if (page === "practice" && Object.hasOwn(SESSIONS, kind)) {
+  const { onboarded } = progress.settings;
+  document.querySelector("#menu").hidden = !onboarded;
+  if (!onboarded) {
+    view = welcome();
+  } else if (page === "practice" && Object.hasOwn(SESSIONS, kind)) {
     if (session?.route !== route) session = startSession(route, kind, arg);
     view = practice();
   } else {
@@ -616,7 +763,11 @@ async function start() {
     return;
   }
   byId = new Map(questions.map((q) => [q.id, q]));
-  window.addEventListener("hashchange", () => render());
+  for (const link of document.querySelectorAll("#menu a")) link.prepend(icon(link.dataset.icon));
+  window.addEventListener("hashchange", () => {
+    opened.clear();
+    render();
+  });
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (["SELECT", "INPUT"].includes(event.target.tagName)) return;
