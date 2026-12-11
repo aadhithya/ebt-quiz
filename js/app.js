@@ -807,6 +807,14 @@ function summary() {
     opened.clear();
     render();
   };
+  // What to do next: weak topics first, then ones not tried yet. Never the set just finished.
+  const current = session.route.split("/")[2];
+  const rank = (row) => (row.accuracy === null ? 1 : row.accuracy < 0.8 ? 0 : 2);
+  const topicsNext = topicStats(myPool(), topics, progress)
+    .filter((row) => row.key !== current)
+    .sort((x, y) => rank(x) - rank(y))
+    .slice(0, 3);
+  const wrong = myPool().filter((q) => isMistake(progress.stats[q.id])).length;
   return [
     h(
       "section",
@@ -820,16 +828,13 @@ function summary() {
           ? `${session.title}: ${right} correct, ${answered.length - right} wrong this time.`
           : `${session.title}: no questions answered this time.`,
       ),
-      h(
-        "div",
-        { class: "actions" },
-        h("a", { class: "button primary", href: "#/" }, "Back to home"),
-        h("button", { onclick: again }, "Start again"),
-        answered.length > right &&
-          session.kind !== "mistakes" &&
-          h("a", { class: "button", href: "#/practice/mistakes" }, "Practise mistakes"),
-      ),
+      h("button", { onclick: again }, "Start again"),
     ),
+    h("h2", {}, "Practise next"),
+    wrong > 0 &&
+      session.kind !== "mistakes" &&
+      tile("#/practice/mistakes", "repeat", "Practise your mistakes", `${wrong} waiting`),
+    h("div", { class: "group" }, topicsNext.map(topicRow)),
   ];
 }
 
