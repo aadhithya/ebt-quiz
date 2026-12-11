@@ -1041,3 +1041,7 @@ main:has(.dock) {
 .option {
   position: relative;
 }
+/* One size for every stat, small enough that "100%" has room inside its circle */
+.figure .ring strong {
+  font-size: clamp(15px, 4.8vw, 24px);
+}
