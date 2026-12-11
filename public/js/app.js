@@ -16,6 +16,9 @@ import {
   toggleBookmark,
   topicOf,
   topicStats,
+  maskDate,
+  parseDate,
+  showDate,
 } from "./core.js";
 import { h, icon, meter, ring } from "./ui.js";
 import { BUILT, VERSION } from "./version.js";
@@ -279,8 +282,28 @@ const nameInput = () =>
 const greeting = () =>
   progress.settings.name && h("h1", { class: "greeting" }, `Hallo, ${progress.settings.name}!`);
 
-const dateInput = (onchange) =>
-  h("input", { type: "date", value: progress.settings.examDate ?? "", onchange });
+// Our own field: the browser's date input shows the order of the browser's language.
+function dateField() {
+  const error = h("span", { class: "error", role: "alert" });
+  const input = h("input", {
+    type: "text",
+    inputMode: "numeric",
+    placeholder: "DD/MM/YY",
+    maxLength: 10,
+    value: showDate(progress.settings.examDate),
+    oninput: () => {
+      input.value = maskDate(input.value);
+      error.textContent = "";
+      progress.settings.examDate = parseDate(input.value);
+      save();
+    },
+    onblur: () => {
+      const wrong = input.value && !parseDate(input.value);
+      error.textContent = wrong ? "Enter a real date as DD/MM/YY." : "";
+    },
+  });
+  return h("label", {}, "Test date", input, error);
+}
 
 let step = 1;
 
@@ -322,15 +345,7 @@ function welcomeAbout() {
     h(
       "div",
       { class: "card form" },
-      h(
-        "label",
-        {},
-        "Test date",
-        dateInput((event) => {
-          progress.settings.examDate = event.target.value;
-          save();
-        }),
-      ),
+      dateField(),
       h("span", { class: "muted" }, "We count down the days and suggest how much to practise."),
     ),
     h("div", { class: "card form" }, h("strong", {}, "Appearance"), themePicker()),
@@ -907,15 +922,7 @@ function settings() {
         ),
       ),
       h("label", {}, "Your name", nameInput()),
-      h(
-        "label",
-        {},
-        "Test date",
-        dateInput((event) => {
-          progress.settings.examDate = event.target.value;
-          save();
-        }),
-      ),
+      dateField(),
       h("strong", {}, "Appearance"),
       themePicker(),
     ),

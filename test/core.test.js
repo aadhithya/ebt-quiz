@@ -13,6 +13,9 @@ import {
   recordAnswer,
   toggleBookmark,
   topicStats,
+  maskDate,
+  parseDate,
+  showDate,
 } from "../public/js/core.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../public/${path}`, import.meta.url)));
@@ -141,4 +144,16 @@ test("name and test date survive a reload, bad values do not", () => {
   assert.deepEqual([good.name, good.examDate], ["Alex", "2027-01-22"]);
   const bad = load({ name: 5, examDate: "soon" });
   assert.deepEqual([bad.name, bad.examDate], ["", ""]);
+});
+
+test("the test date is typed day first", () => {
+  assert.equal(maskDate("220127"), "22/01/27");
+  assert.equal(maskDate("2201"), "22/01");
+  assert.equal(parseDate("05/03/27"), "2027-03-05");
+  assert.equal(parseDate("05/03/2027"), "2027-03-05");
+  assert.equal(parseDate("31/02/27"), "");
+  assert.equal(parseDate("12/31/27"), "");
+  assert.equal(parseDate("05/03/202"), "");
+  assert.equal(showDate("2027-03-05"), "05/03/27");
+  assert.equal(showDate(""), "");
 });
