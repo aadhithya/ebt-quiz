@@ -291,7 +291,9 @@
    "Bild 4"
   ],
   "correct": 0,
-  "image": "img/21.png"
+  "image": "img/21.webp",
+  "width": 932,
+  "height": 305
  },
  {
   "id": "22",
@@ -767,7 +769,9 @@
    "das Bundeskanzleramt in Berlin"
   ],
   "correct": 0,
-  "image": "img/55.png"
+  "image": "img/55.webp",
+  "width": 778,
+  "height": 563
  },
  {
   "id": "56",
@@ -977,7 +981,9 @@
    "Sie/Er schlägt die Kanzlerin/den Kanzler zur Wahl vor."
   ],
   "correct": 3,
-  "image": "img/70.png"
+  "image": "img/70.webp",
+  "width": 918,
+  "height": 686
  },
  {
   "id": "71",
@@ -1817,7 +1823,9 @@
    "4"
   ],
   "correct": 0,
-  "image": "img/130.png"
+  "image": "img/130.webp",
+  "width": 909,
+  "height": 897
  },
  {
   "id": "131",
@@ -2461,7 +2469,9 @@
    "1=Großbritannien, 2=USA, 3=Sowjetunion, 4=Frankreich"
   ],
   "correct": 2,
-  "image": "img/176.png"
+  "image": "img/176.webp",
+  "width": 495,
+  "height": 657
  },
  {
   "id": "177",
@@ -2531,7 +2541,9 @@
    "Er sprach ein Gebet am Grab des Unbekannten Soldaten."
   ],
   "correct": 1,
-  "image": "img/181.png"
+  "image": "img/181.webp",
+  "width": 607,
+  "height": 853
  },
  {
   "id": "182",
@@ -2615,7 +2627,9 @@
    "DDR"
   ],
   "correct": 3,
-  "image": "img/187.png"
+  "image": "img/187.webp",
+  "width": 779,
+  "height": 475
  },
  {
   "id": "188",
@@ -2923,7 +2937,9 @@
    "Bild 4"
   ],
   "correct": 3,
-  "image": "img/209.png"
+  "image": "img/209.webp",
+  "width": 932,
+  "height": 305
  },
  {
   "id": "210",
@@ -3021,7 +3037,9 @@
    "die Reichskrone"
   ],
   "correct": 0,
-  "image": "img/216.png"
+  "image": "img/216.webp",
+  "width": 828,
+  "height": 559
  },
  {
   "id": "217",
@@ -3161,7 +3179,9 @@
    "Bild 4"
   ],
   "correct": 1,
-  "image": "img/226.png"
+  "image": "img/226.webp",
+  "width": 950,
+  "height": 202
  },
  {
   "id": "227",
@@ -3287,7 +3307,9 @@
    "einheitliche Feiertage in den Ländern der EU"
   ],
   "correct": 2,
-  "image": "img/235.png"
+  "image": "img/235.webp",
+  "width": 962,
+  "height": 722
  },
  {
   "id": "236",
@@ -4211,7 +4233,9 @@
    "Bild 4"
   ],
   "correct": 0,
-  "image": "img/BW-1.png"
+  "image": "img/BW-1.webp",
+  "width": 916,
+  "height": 345
  },
  {
   "id": "BW-2",
@@ -4309,7 +4333,9 @@
    "4"
   ],
   "correct": 1,
-  "image": "img/BW-8.png"
+  "image": "img/BW-8.webp",
+  "width": 731,
+  "height": 631
  },
  {
   "id": "BW-9",
@@ -4351,7 +4377,9 @@
    "Bild 4"
   ],
   "correct": 1,
-  "image": "img/BY-1.png"
+  "image": "img/BY-1.webp",
+  "width": 929,
+  "height": 345
  },
  {
   "id": "BY-2",
@@ -4449,7 +4477,9 @@
    "4"
   ],
   "correct": 3,
-  "image": "img/BY-8.png"
+  "image": "img/BY-8.webp",
+  "width": 731,
+  "height": 622
  },
  {
   "id": "BY-9",
@@ -4491,7 +4521,9 @@
    "Bild 4"
   ],
   "correct": 3,
-  "image": "img/BE-1.png"
+  "image": "img/BE-1.webp",
+  "width": 920,
+  "height": 391
  },
  {
   "id": "BE-2",
@@ -4589,7 +4621,9 @@
    "4"
   ],
   "correct": 3,
-  "image": "img/BE-8.png"
+  "image": "img/BE-8.webp",
+  "width": 731,
+  "height": 618
  },
  {
   "id": "BE-9",
@@ -4631,7 +4665,9 @@
    "Bild 4"
   ],
   "correct": 0,
-  "image": "img/BB-1.png"
+  "image": "img/BB-1.webp",
+  "width": 926,
+  "height": 354
  },
  {
   "id": "BB-2",
@@ -4729,7 +4765,9 @@
    "4"
   ],
   "correct": 3,
-  "image": "img/BB-8.png"
+  "image": "img/BB-8.webp",
+  "width": 732,
+  "height": 621
  },
  {
   "id": "BB-9",
@@ -4771,7 +4809,9 @@
    "Bild 4"
   ],
   "correct": 2,
-  "image": "img/HB-1.png"
+  "image": "img/HB-1.webp",
+  "width": 919,
+  "height": 355
  },
  {
   "id": "HB-2",
@@ -4869,7 +4909,9 @@
    "4"
   ],
   "correct": 0,
-  "image": "img/HB-8.png"
+  "image": "img/HB-8.webp",
+  "width": 731,
+  "height": 614
  },
  {
   "id": "HB-9",
@@ -4911,7 +4953,9 @@
    "Bild 4"
   ],
   "correct": 1,
-  "image": "img/HH-1.png"
+  "image": "img/HH-1.webp",
+  "width": 939,
+  "height": 351
  },
  {
   "id": "HH-2",
@@ -5009,7 +5053,9 @@
    "4"
   ],
   "correct": 2,
-  "image": "img/HH-8.png"
+  "image": "img/HH-8.webp",
+  "width": 731,
+  "height": 618
  },
  {
   "id": "HH-9",
@@ -5051,7 +5097,9 @@
    "Bild 4"
   ],
   "correct": 0,
-  "image": "img/HE-1.png"
+  "image": "img/HE-1.webp",
+  "width": 927,
+  "height": 390
  },
  {
   "id": "HE-2",
@@ -5149,7 +5197,9 @@
    "4"
   ],
   "correct": 2,
-  "image": "img/HE-8.png"
+  "image": "img/HE-8.webp",
+  "width": 732,
+  "height": 616
  },
  {
   "id": "HE-9",
@@ -5191,7 +5241,9 @@
    "Bild 4"
   ],
   "correct": 2,
-  "image": "img/MV-1.png"
+  "image": "img/MV-1.webp",
+  "width": 942,
+  "height": 336
  },
  {
   "id": "MV-2",
@@ -5289,7 +5341,9 @@
    "4"
   ],
   "correct": 2,
-  "image": "img/MV-8.png"
+  "image": "img/MV-8.webp",
+  "width": 731,
+  "height": 618
  },
  {
   "id": "MV-9",
@@ -5331,7 +5385,9 @@
    "Bild 4"
   ],
   "correct": 2,
-  "image": "img/NI-1.png"
+  "image": "img/NI-1.webp",
+  "width": 927,
+  "height": 336
  },
  {
   "id": "NI-2",
@@ -5429,7 +5485,9 @@
    "4"
   ],
   "correct": 0,
-  "image": "img/NI-8.png"
+  "image": "img/NI-8.webp",
+  "width": 731,
+  "height": 618
  },
  {
   "id": "NI-9",
@@ -5471,7 +5529,9 @@
    "Bild 4"
   ],
   "correct": 1,
-  "image": "img/NW-1.png"
+  "image": "img/NW-1.webp",
+  "width": 924,
+  "height": 355
  },
  {
   "id": "NW-2",
@@ -5569,7 +5629,9 @@
    "4"
   ],
   "correct": 2,
-  "image": "img/NW-8.png"
+  "image": "img/NW-8.webp",
+  "width": 731,
+  "height": 618
  },
  {
   "id": "NW-9",
@@ -5611,7 +5673,9 @@
    "Bild 4"
   ],
   "correct": 0,
-  "image": "img/RP-1.png"
+  "image": "img/RP-1.webp",
+  "width": 935,
+  "height": 354
  },
  {
   "id": "RP-2",
@@ -5709,7 +5773,9 @@
    "4"
   ],
   "correct": 0,
-  "image": "img/RP-8.png"
+  "image": "img/RP-8.webp",
+  "width": 732,
+  "height": 616
  },
  {
   "id": "RP-9",
@@ -5751,7 +5817,9 @@
    "Bild 4"
   ],
   "correct": 3,
-  "image": "img/SL-1.png"
+  "image": "img/SL-1.webp",
+  "width": 942,
+  "height": 354
  },
  {
   "id": "SL-2",
@@ -5849,7 +5917,9 @@
    "4"
   ],
   "correct": 1,
-  "image": "img/SL-8.png"
+  "image": "img/SL-8.webp",
+  "width": 732,
+  "height": 612
  },
  {
   "id": "SL-9",
@@ -5891,7 +5961,9 @@
    "Bild 4"
   ],
   "correct": 3,
-  "image": "img/SN-1.png"
+  "image": "img/SN-1.webp",
+  "width": 922,
+  "height": 390
  },
  {
   "id": "SN-2",
@@ -5989,7 +6061,9 @@
    "4"
   ],
   "correct": 3,
-  "image": "img/SN-8.png"
+  "image": "img/SN-8.webp",
+  "width": 731,
+  "height": 610
  },
  {
   "id": "SN-9",
@@ -6031,7 +6105,9 @@
    "Bild 4"
   ],
   "correct": 3,
-  "image": "img/ST-1.png"
+  "image": "img/ST-1.webp",
+  "width": 926,
+  "height": 333
  },
  {
   "id": "ST-2",
@@ -6129,7 +6205,9 @@
    "4"
   ],
   "correct": 2,
-  "image": "img/ST-8.png"
+  "image": "img/ST-8.webp",
+  "width": 731,
+  "height": 614
  },
  {
   "id": "ST-9",
@@ -6171,7 +6249,9 @@
    "Bild 4"
   ],
   "correct": 2,
-  "image": "img/SH-1.png"
+  "image": "img/SH-1.webp",
+  "width": 930,
+  "height": 368
  },
  {
   "id": "SH-2",
@@ -6269,7 +6349,9 @@
    "4"
   ],
   "correct": 0,
-  "image": "img/SH-8.png"
+  "image": "img/SH-8.webp",
+  "width": 731,
+  "height": 613
  },
  {
   "id": "SH-9",
@@ -6311,7 +6393,9 @@
    "Bild 4"
   ],
   "correct": 3,
-  "image": "img/TH-1.png"
+  "image": "img/TH-1.webp",
+  "width": 935,
+  "height": 323
  },
  {
   "id": "TH-2",
@@ -6409,7 +6493,9 @@
    "4"
   ],
   "correct": 1,
-  "image": "img/TH-8.png"
+  "image": "img/TH-8.webp",
+  "width": 731,
+  "height": 613
  },
  {
   "id": "TH-9",

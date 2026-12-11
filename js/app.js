@@ -715,7 +715,12 @@ const pictures = new Map();
 
 function picture(q) {
   if (!pictures.has(q.id)) {
-    const image = h("img", { src: q.image, alt: "Illustration for this question" });
+    const image = h("img", {
+      width: q.width,
+      height: q.height,
+      src: q.image,
+      alt: "Illustration for this question",
+    });
     image.decoding = "sync";
     pictures.set(q.id, image);
   }
