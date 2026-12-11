@@ -24,6 +24,7 @@ const main = document.querySelector("main");
 
 let questions = [];
 let topics = null;
+let catalog = null; // edition and link of the BAMF catalogue
 const explanations = {}; // language -> question id -> text
 let byId = new Map();
 let progress = load();
@@ -633,7 +634,7 @@ function settings() {
     save();
   };
   const setTheme = (event) => {
-    progress.settings.theme = event.target.value;
+    progress.settings.theme = event.target.checked ? "dark" : "light";
     save();
     applyTheme();
   };
@@ -685,14 +686,14 @@ function settings() {
       ),
       h(
         "label",
-        {},
-        "Theme",
-        h(
-          "select",
-          { onchange: setTheme },
-          option("dark", "Dark", progress.settings.theme),
-          option("light", "Light", progress.settings.theme),
-        ),
+        { class: "toggle" },
+        "Dark mode",
+        h("input", {
+          type: "checkbox",
+          role: "switch",
+          checked: progress.settings.theme === "dark",
+          onchange: setTheme,
+        }),
       ),
     ),
     h("h2", {}, "Your data"),
@@ -713,12 +714,41 @@ function settings() {
       ),
       h("button", { class: "danger", onclick: reset }, "Reset progress"),
     ),
+    h("h2", {}, "About"),
+    about(),
+  ];
+}
+
+function about() {
+  const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
+  const [day, month, year] = catalog.edition.split(".").map(Number);
+  const edition = new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return h(
+    "div",
+    { class: "card about" },
     h(
       "p",
-      { class: "muted" },
-      "Unofficial study aid. Questions: BAMF Gesamtfragenkatalog, Stand 07.05.2025. The catalogue has no answer key or explanations; both come from community sources.",
+      {},
+      `Questions and pictures: BAMF Gesamtfragenkatalog, edition of ${edition} (Stand ${catalog.edition}). `,
+      link(catalog.url, "Open the catalogue (PDF)"),
     ),
-  ];
+    h(
+      "p",
+      {},
+      "The catalogue has no answer key or explanations; both come from community sources. This is an unofficial study aid.",
+    ),
+    h(
+      "p",
+      {},
+      "Open source: ",
+      link("https://github.com/aadhithya/ebt-quiz", "view the source code on GitHub"),
+    ),
+    h("p", {}, "Made by ", link("https://asankar.de", "asankar.de")),
+  );
 }
 
 // ---------- routing ----------
@@ -763,8 +793,8 @@ async function start() {
     return response.json();
   };
   try {
-    [questions, topics, explanations.de, explanations.en] = await Promise.all(
-      ["questions", "topics", "explanations.de", "explanations.en"].map((name) =>
+    [questions, topics, catalog, explanations.de, explanations.en] = await Promise.all(
+      ["questions", "topics", "catalog", "explanations.de", "explanations.en"].map((name) =>
         get(`data/${name}.json`),
       ),
     );

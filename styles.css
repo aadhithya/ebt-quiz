@@ -633,6 +633,49 @@ summary {
   max-width: 100%;
 }
 
+/* Switch and About */
+.form .toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.form input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  width: 52px;
+  height: 32px;
+  min-height: 0;
+  margin: 6px 0;
+  padding: 0;
+  border-radius: var(--pill);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease);
+}
+.form input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 200ms var(--spring);
+}
+.form input[type="checkbox"]:checked {
+  background: var(--blue-solid);
+}
+.form input[type="checkbox"]:checked::after {
+  transform: translateX(20px);
+}
+.about p {
+  margin: 0 0 10px;
+}
+.about p:last-child {
+  margin: 0;
+}
+
 /* Phones */
 @media (max-width: 640px) {
   h1 {
