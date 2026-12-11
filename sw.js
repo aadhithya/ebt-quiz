@@ -15,7 +15,8 @@ const FILES = [
   "data/topics.json",
   "data/explanations.de.json",
   "data/explanations.en.json",
-  "icons/icon.svg",
+  "icons/favicon.png",
+  "icons/icon-maskable.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];
@@ -52,4 +53,4 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(networkFirst(request));
 });
-// build 48202fd
+// build bb3adae
