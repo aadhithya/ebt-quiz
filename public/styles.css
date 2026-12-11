@@ -592,14 +592,6 @@ ol.card {
 }
 
 /* Paging and question map */
-.pager {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.pager button:disabled {
-  opacity: 0.35;
-}
 .dots {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -1046,4 +1038,57 @@ main:has(.dock) {
 /* One size for every stat, small enough that "100%" has room inside its circle */
 .figure .ring strong {
   font-size: clamp(15px, 4.8vw, 24px);
+}
+
+/* Previous and next on a solid strip just above the navigation bar */
+.pager {
+  position: fixed;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  bottom: calc(var(--nav-bottom) + 78px);
+  left: 50%;
+  z-index: 150;
+  align-items: center;
+  width: min(480px, calc(100% - 24px));
+  padding: 6px;
+  transform: translateX(-50%);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-card);
+  background: var(--nav);
+  box-shadow: var(--shadow);
+}
+.pager .arrow {
+  width: 84px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 22px;
+}
+.pager .previous .icon {
+  transform: scaleX(-1);
+}
+.pager .count {
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pager button:disabled {
+  opacity: 0.35;
+}
+main:has(.pager) {
+  padding-bottom: calc(var(--nav-bottom) + 160px);
+}
+
+/* Compact timer, once the page is scrolled */
+.timer.compact {
+  padding: 6px 18px;
+}
+.timer.compact .top {
+  align-items: center;
+}
+.timer.compact .top > div:first-child .sub {
+  display: none;
+}
+.timer.compact .time {
+  font-size: 22px;
 }

@@ -787,13 +787,25 @@ function pager(index, count, go, { finish } = {}) {
   const last = index === count - 1;
   keys.ArrowLeft = () => index > 0 && go(index - 1);
   keys.ArrowRight = () => !last && go(index + 1);
+  const arrow = (name, disabled, step) =>
+    h(
+      "button",
+      {
+        class: `arrow ${step < 0 ? "previous" : ""}`,
+        "aria-label": name,
+        disabled,
+        onclick: () => go(index + step),
+      },
+      icon("chevron"),
+    );
   return h(
     "nav",
     { class: "pager" },
-    h("button", { disabled: index === 0, onclick: () => go(index - 1) }, "← Back"),
+    arrow("Previous question", index === 0, -1),
+    h("span", { class: "count" }, `${index + 1} of ${count}`),
     last && finish
       ? h("button", { class: "primary", onclick: finish }, "Finish")
-      : h("button", { disabled: last, onclick: () => go(index + 1) }, "Next →"),
+      : arrow("Next question", last, 1),
   );
 }
 
@@ -1034,13 +1046,7 @@ function mockScreen() {
       "div",
       { class: "top" },
       h("div", {}, label, time),
-      h(
-        "div",
-        { class: "sub end" },
-        `Question ${index + 1} of ${ids.length}`,
-        h("br", {}),
-        `${done} answered`,
-      ),
+      h("div", { class: "sub end" }, `${done} answered`),
     ),
   );
   const tick = () => {
@@ -1257,6 +1263,26 @@ function about() {
 
 // ---------- routing ----------
 
+// The timer shrinks to one line once the page is scrolled. The space it gives up is added
+// below it. The page must never get shorter, not even for a moment, or the browser pulls
+// the scroll position back from the end.
+function collapseTimer() {
+  const card = document.querySelector(".timer");
+  if (!card) return;
+  const was = card.classList.contains("compact");
+  if (window.scrollY > (was ? 8 : 40) === was) return;
+  if (was) {
+    card.classList.remove("compact");
+    card.style.marginBottom = "";
+    return;
+  }
+  const full = card.offsetHeight;
+  card.style.marginBottom = `${12 + full}px`;
+  card.classList.add("compact");
+  card.style.marginBottom = `${12 + full - card.offsetHeight}px`;
+}
+window.addEventListener("scroll", collapseTimer, { passive: true });
+
 function render({ keepScroll = false } = {}) {
   clearInterval(timer);
   keys = {};
@@ -1282,6 +1308,7 @@ function render({ keepScroll = false } = {}) {
   const y = window.scrollY;
   main.replaceChildren(...view.flat(Infinity).filter(Boolean));
   window.scrollTo(0, keepScroll ? y : 0);
+  collapseTimer();
   for (const link of document.querySelectorAll("#menu a")) {
     // Screens inside a tab keep that tab highlighted.
     const current = page === "result" ? "mock" : page;
