@@ -1,7 +1,8 @@
 /*
  * Design tokens and component patterns adapted from the Apple design system in
  * https://github.com/sscargal/ClaudeDesignSystems (MIT, see NOTICE.md).
- * The only accent is the app icon's cream, deepened where the light theme needs contrast.
+ * The only accent is the app icon's cream. On white it cannot carry text, so the light theme
+ * writes on and around it in the icon's dark outline colour.
  */
 :root {
   color-scheme: dark;
@@ -43,16 +44,16 @@
   --glass: rgba(255, 255, 255, 0.52);
   --edge: rgba(0, 0, 0, 0.08);
   --shine: rgba(255, 255, 255, 0.9);
-  --glow: rgba(214, 180, 112, 0.14);
+  --glow: rgba(251, 243, 228, 0.9);
   --label: #000000;
   --muted: rgba(0, 0, 0, 0.6);
   --separator: rgba(0, 0, 0, 0.12);
   --fill: rgba(118, 118, 128, 0.12);
-  --accent: #76571c;
-  --accent-graphic: #c4a060;
+  --accent: #2b1d0a;
+  --accent-graphic: #2b1d0a;
   --on-accent: #2b1d0a;
-  --accent-edge: rgba(118, 87, 28, 0.28);
-  --accent-soft: rgba(214, 180, 112, 0.22);
+  --accent-edge: rgba(43, 29, 10, 0.16);
+  --accent-soft: #fbf3e4;
   --green: #1a7f37;
   --green-soft: rgba(52, 199, 89, 0.14);
   --red: #d70015;
