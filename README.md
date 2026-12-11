@@ -35,6 +35,13 @@ Rules can change, so check your invitation letter or ask your test centre.
 Open **<https://ebt.asankar.de>** on your computer or phone. Choose your federal state and
 start. There is nothing to download.
 
+## Privacy
+
+Your name, test date and progress stay on your device. There is no account, no ads and no
+tracking. The site is hosted on GitHub Pages which, like any web host, sees your IP address when
+it loads
+([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+
 ## Install it as an app (optional)
 
 Where your browser allows it, the app offers an **Add** button on its home screen. Otherwise:

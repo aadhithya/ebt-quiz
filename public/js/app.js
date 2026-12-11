@@ -1146,6 +1146,19 @@ function about() {
       fact("Answers and explanations", "Community projects"),
     ),
     section(
+      "Privacy",
+      h(
+        "p",
+        { class: "note-text" },
+        "Your name, test date and progress stay on your device. There is no account, no ads and no tracking. The app is hosted on GitHub Pages which, like any web host, sees your IP address when it loads.",
+      ),
+      link(
+        "GitHub",
+        "Privacy statement",
+        "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+      ),
+    ),
+    section(
       "General",
       BUILT && fact("Build date", longDate(new Date(`${BUILT}T00:00:00`))),
       COMMIT && link("Commit", COMMIT, `${REPO_URL}/commit/${COMMIT}`),

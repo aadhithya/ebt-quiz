@@ -1005,3 +1005,9 @@ main:has(.dock) {
   color: var(--accent);
   font-weight: 700;
 }
+.note-text {
+  margin: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--separator);
+  font-size: 15px;
+}
