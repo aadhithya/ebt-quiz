@@ -669,11 +669,41 @@ summary {
 .form input[type="checkbox"]:checked::after {
   transform: translateX(20px);
 }
-.about p {
-  margin: 0 0 10px;
+h3 {
+  margin: 20px 4px 8px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
 }
-.about p:last-child {
-  margin: 0;
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 20px;
+  color: var(--label);
+  text-decoration: none;
+}
+.row + .row {
+  border-top: 1px solid var(--separator);
+}
+a.row:hover {
+  background: var(--fill);
+}
+a.row:focus-visible {
+  outline-offset: -3px;
+}
+.value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-align: right;
+}
+.value .icon {
+  width: 16px;
+  height: 16px;
 }
 
 /* Phones */

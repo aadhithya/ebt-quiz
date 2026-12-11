@@ -720,35 +720,40 @@ function settings() {
 }
 
 function about() {
-  const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
   const [day, month, year] = catalog.edition.split(".").map(Number);
   const edition = new Date(year, month - 1, day).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
-  return h(
-    "div",
-    { class: "card about" },
+  const fact = (name, value) =>
+    h("div", { class: "row" }, h("span", {}, name), h("span", { class: "value" }, value));
+  const link = (name, value, href) =>
     h(
-      "p",
-      {},
-      `Questions and pictures: BAMF Gesamtfragenkatalog, edition of ${edition} (Stand ${catalog.edition}). `,
-      link(catalog.url, "Open the catalogue (PDF)"),
+      "a",
+      { class: "row", href, target: "_blank", rel: "noopener" },
+      h("span", {}, name),
+      h("span", { class: "value" }, value, icon("chevron")),
+    );
+  const section = (title, ...rows) => [h("h3", {}, title), h("div", { class: "group" }, rows)];
+  return [
+    section(
+      "Questions and pictures",
+      fact("Source", "BAMF catalogue"),
+      fact("Edition", edition),
+      link("Catalogue", "Open PDF", catalog.url),
     ),
-    h(
-      "p",
-      {},
-      "The catalogue has no answer key or explanations; both come from community sources. This is an unofficial study aid.",
+    section(
+      "Answers and explanations",
+      fact("Source", "Community projects"),
+      fact("Official", "No"),
     ),
-    h(
-      "p",
-      {},
-      "Open source: ",
-      link("https://github.com/aadhithya/ebt-quiz", "view the source code on GitHub"),
+    section(
+      "General",
+      link("Open source", "GitHub", "https://github.com/aadhithya/ebt-quiz"),
+      link("Made by", "asankar.de", "https://asankar.de"),
     ),
-    h("p", {}, "Made by ", link("https://asankar.de", "asankar.de")),
-  );
+  ];
 }
 
 // ---------- routing ----------
