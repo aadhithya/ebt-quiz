@@ -1146,6 +1146,14 @@ function about() {
       fact("Answers and explanations", "Community projects"),
     ),
     section(
+      "Privacy",
+      h(
+        "p",
+        { class: "note-text" },
+        "What you enter stays on your device. No account, no ads, no tracking. Hosted on GitHub Pages.",
+      ),
+    ),
+    section(
       "General",
       BUILT && fact("Build date", longDate(new Date(`${BUILT}T00:00:00`))),
       COMMIT && link("Commit", COMMIT, `${REPO_URL}/commit/${COMMIT}`),
