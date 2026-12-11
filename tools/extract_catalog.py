@@ -130,6 +130,13 @@ def picture(doc, question, following):
     return clip + (-4, -4, 4, 4)
 
 
+def catalog_info(doc):
+    """The edition shown in the app's About section, read from the title page."""
+    edition = re.search(r"Stand:\s*(\d{2}\.\d{2}\.\d{4})", doc[0].get_text())
+    assert edition, "no 'Stand: DD.MM.YYYY' on the first page"
+    return {"edition": edition.group(1), "url": CATALOG_URL}
+
+
 def download(path):
     request = urllib.request.Request(CATALOG_URL, headers={"User-Agent": "Mozilla/5.0"})
     for attempt in range(1, 5):
@@ -196,6 +203,8 @@ def main(pdf, root):
         out.append(item)
     assert len(out) == 460, len(out)
     target.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    info = json.dumps(catalog_info(doc), indent=1) + "\n"
+    (root / "public" / "data" / "catalog.json").write_text(info)
     if not report_changes(old, out):
         sys.exit("Review the changes (git diff) and commit them before publishing.")
 
