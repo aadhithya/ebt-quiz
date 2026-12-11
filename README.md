@@ -1,4 +1,4 @@
-# Einbürgerungstest trainer
+# EBT Trainer
 
 Practise for the German naturalisation test (**Einbürgerungstest**) or the **Leben in
 Deutschland** test at **<https://ebt.asankar.de>**. Free, no account, no ads, and your answers never

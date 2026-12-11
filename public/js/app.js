@@ -23,6 +23,7 @@ import {
 import { h, icon, meter, ring } from "./ui.js";
 import { BUILT, COMMIT } from "./version.js";
 
+const APP_NAME = "EBT Trainer";
 const STORAGE_KEY = "ebt-progress";
 const APP_URL = "https://ebt.asankar.de";
 const REPO_URL = "https://github.com/aadhithya/ebt-quiz";
@@ -126,16 +127,16 @@ function installCard(dismissible) {
 // The system's share sheet where there is one, otherwise the link is copied.
 function shareButton() {
   const text =
-    "Check out this free app to prepare for your Einbürgerungstest / Leben in Deutschland test:";
-  const caption = h("span", {}, "Share this app");
+    "Hey! I found EBT Trainer, a free little app for practising for the Einbürgerungstest and Leben in Deutschland. Give it a try, and viel Erfolg!";
+  const caption = h("span", {}, `Share ${APP_NAME}`);
   const share = async () => {
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Einbürgerungstest trainer", text, url: APP_URL });
+        await navigator.share({ title: APP_NAME, text, url: APP_URL });
         return;
       }
       await navigator.clipboard.writeText(`${text} ${APP_URL}`);
-      caption.textContent = "Message copied, now paste it";
+      caption.textContent = "Copied! Paste it to a friend";
     } catch (error) {
       // Closing the share sheet is not a failure.
       if (error.name !== "AbortError") prompt("Copy this link:", APP_URL);
@@ -205,19 +206,19 @@ function practiceMenu() {
 function banner(all, seen) {
   const days = daysUntil(progress.settings.examDate);
   const unseen = all.length - seen;
-  let title = "Einbürgerungstest trainer";
+  let title = APP_NAME;
   let line = `${STATES[myState()]} · questions practised so far`;
   if (days > 0) {
     title = `${days} ${days === 1 ? "day" : "days"} until your test`;
     line = unseen
       ? `About ${Math.ceil(unseen / days)} new questions a day to see them all.`
-      : "You have seen every question. Keep your mistakes at zero.";
+      : "You have seen every question. Nice work! Now clear those mistakes.";
   } else if (days === 0) {
     title = "Your test is today";
-    line = "Viel Erfolg!";
+    line = "You have got this. Viel Erfolg!";
   } else if (days < 0) {
-    title = "Your test date has passed";
-    line = "Set a new date if you have another one coming.";
+    title = "How did your test go?";
+    line = "We hope it went well. If there is another one coming, set a new date.";
   }
   return h(
     "section",
@@ -243,6 +244,11 @@ function banner(all, seen) {
   );
 }
 
+const shareNudge = () => [
+  h("p", { class: "muted nudge" }, "Know someone taking the test too?"),
+  shareButton(),
+];
+
 function home() {
   const all = myPool();
   const rows = topicStats(all, topics, progress);
@@ -266,7 +272,7 @@ function home() {
         ),
         tile("#/mock", "clock", "2. Take a mock test", "See whether you would pass today"),
       ),
-      shareButton(),
+      shareNudge(),
     ];
   }
   const passed = progress.mocks.filter((m) => m.score >= EXAM.passNaturalisation).length;
@@ -347,7 +353,7 @@ function home() {
         !progress.activeMock &&
         h("a", { class: "button link", href: "#/mock" }, `Show all ${mocks}`),
     ],
-    shareButton(),
+    shareNudge(),
   ];
 }
 
@@ -455,7 +461,7 @@ function welcomeAbout() {
   return [
     h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
     h("h1", {}, "Willkommen!"),
-    h("p", {}, "Everything here is optional, and you can change it later in Settings."),
+    h("p", {}, `Great to have you at ${APP_NAME}. Tell us a little about you, or just skip ahead.`),
     h("div", { class: "card form" }, h("label", {}, "Your name", nameInput())),
     h(
       "div",
@@ -514,11 +520,11 @@ function welcomeState() {
     return button;
   });
   return [
-    h("h1", {}, "Where do you live?"),
+    h("h1", {}, "Where do you call home?"),
     h(
       "p",
       {},
-      "Your test includes questions about your federal state. You can change this later in Settings.",
+      "Your test has a few questions about your federal state, so we will practise those with you.",
     ),
     h("div", { class: "choices", role: "group", "aria-label": "Federal state" }, buttons),
     h(
@@ -536,12 +542,13 @@ const SESSIONS = {
   mistakes: {
     title: "Mistakes",
     ids: () => shuffle(myPool().filter((q) => isMistake(progress.stats[q.id]))),
-    empty: `Nothing to repeat. A missed question appears here until you answer it correctly ${CLEAR_STREAK} times in a row.`,
+    empty: `All clear! A question you miss waits here until you get it right ${CLEAR_STREAK} times in a row.`,
   },
   bookmarks: {
     title: "Saved questions",
     ids: () => myPool().filter((q) => progress.bookmarks.includes(q.id)),
-    empty: "No saved questions yet. Use the bookmark icon on any question to save it.",
+    empty:
+      "Nothing saved yet. Tap the bookmark on any tricky question and it will wait for you here.",
   },
   topic: {
     title: "Topic practice",
@@ -1043,11 +1050,11 @@ function settings() {
       themePicker(),
     ),
     installCard(false),
-    h("h2", {}, "Share with friends"),
+    h("h2", {}, "Know someone taking the test?"),
     h(
       "div",
       { class: "card sharing" },
-      h("p", {}, "Let your friends practise for free too."),
+      h("p", {}, "Send them EBT Trainer. It is free, and preparing is nicer together."),
       shareButton(),
     ),
     h("h2", {}, "Your data"),

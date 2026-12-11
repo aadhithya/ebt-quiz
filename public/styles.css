@@ -981,3 +981,10 @@ main:has(.dock) {
 .sharing .share {
   margin-top: 14px;
 }
+.nudge {
+  margin: 28px 0 0;
+  text-align: center;
+}
+.nudge + .share {
+  margin-top: 10px;
+}
