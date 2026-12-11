@@ -710,6 +710,18 @@ function explanation(q, answered) {
   );
 }
 
+// Screens are redrawn on every tap. Reusing the picture keeps it from loading again and jumping.
+const pictures = new Map();
+
+function picture(q) {
+  if (!pictures.has(q.id)) {
+    const image = h("img", { src: q.image, alt: "Illustration for this question" });
+    image.decoding = "sync";
+    pictures.set(q.id, image);
+  }
+  return pictures.get(q.id);
+}
+
 function questionCard(q, { chosen, reveal, onChoose, explain = reveal }) {
   const marked = progress.bookmarks.includes(q.id);
   const mark = () => {
@@ -759,7 +771,7 @@ function questionCard(q, { chosen, reveal, onChoose, explain = reveal }) {
       ),
     ),
     h("h2", { lang: "de" }, q.question),
-    q.image && h("img", { src: q.image, alt: "Illustration for this question" }),
+    q.image && picture(q),
     h("div", { class: "options" }, options),
     explain && explanation(q, reveal),
   );
