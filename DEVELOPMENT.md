@@ -8,6 +8,7 @@ Docker.
 | -------------- | ------------------------------------------------------ |
 | `make up`      | Build and start the app on http://localhost:8080       |
 | `make down`    | Stop it                                                |
+| `make deploy`  | Run the checks and publish to https://ebt.asankar.de   |
 | `make hooks`   | Install the pre-commit hooks (once per clone)          |
 | `make check`   | Lint, format check and tests                           |
 | `make fmt`     | Format the code                                        |

@@ -54,7 +54,10 @@ const myPool = () => pool(questions, myState());
 const label = (q) => (q.state ? `${STATES[q.state]} ${q.number}` : `Question ${q.number}`);
 
 function applyTheme() {
-  document.documentElement.dataset.theme = progress.settings.theme;
+  const { theme } = progress.settings;
+  document.documentElement.dataset.theme = theme;
+  const bar = document.querySelector('meta[name="theme-color"]');
+  bar.content = theme === "light" ? "#f5f5f7" : "#000000";
 }
 
 // ---------- screens ----------
@@ -752,6 +755,8 @@ function render({ keepScroll = false } = {}) {
 
 async function start() {
   applyTheme();
+  // Only available over https or on localhost; the app works without it.
+  navigator.serviceWorker?.register("sw.js").catch(() => {});
   const get = async (url) => {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);

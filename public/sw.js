@@ -1,0 +1,50 @@
+// Makes the installed app work offline. Online, the network always wins, so an update
+// shows up on the next load without any cache versioning.
+const CACHE = "ebt";
+const FILES = [
+  "./",
+  "index.html",
+  "styles.css",
+  "manifest.webmanifest",
+  "js/app.js",
+  "js/core.js",
+  "js/icons.js",
+  "js/ui.js",
+  "data/questions.json",
+  "data/topics.json",
+  "data/explanations.de.json",
+  "data/explanations.en.json",
+  "icons/icon.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+];
+
+async function precache() {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(FILES);
+  const questions = await (await cache.match("data/questions.json")).json();
+  await cache.addAll(questions.filter((q) => q.image).map((q) => q.image));
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response.ok) await cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    const saved = await cache.match(request, { ignoreSearch: true });
+    if (saved) return saved;
+    throw error;
+  }
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(precache().then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(networkFirst(request));
+});

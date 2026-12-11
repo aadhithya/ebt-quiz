@@ -1,7 +1,7 @@
 # Einbürgerungstest trainer
 
 Practise for the German naturalisation test (**Einbürgerungstest**) or the **Leben in
-Deutschland** test, on your own computer. Free, no account, no ads, and your answers never
+Deutschland** test at **<https://ebt.asankar.de>**. Free, no account, no ads, and your answers never
 leave your device.
 
 This is a private project, not an official one. It is not connected to the BAMF or any
@@ -30,44 +30,32 @@ The questions are in German, as in the real test. The buttons and menus are in E
 
 Rules can change, so check your invitation letter or ask your test centre.
 
-## Install and start
+## Use it
 
-You do this once and it takes about ten minutes.
+Open **<https://ebt.asankar.de>** on your computer or phone. Choose your federal state and
+start. There is nothing to download.
 
-1. **Install Docker Desktop** from <https://www.docker.com/products/docker-desktop/> and open
-   it. It is free for personal use. Docker runs the app for you.
-2. **Download this project:** on this page, click the green **Code** button, then
-   **Download ZIP**. Unzip the file.
-3. **Open a terminal in the unzipped folder** (usually called `ebt-quiz-main`).
-   - Mac: right-click the folder in Finder and choose **New Terminal at Folder**.
-   - Windows: open the folder, right-click an empty space and choose **Open in Terminal**.
-4. **Type this and press Enter:**
+## Install it as an app (optional)
 
-       docker compose up -d --build
+Installed, it has its own icon and also works without internet.
 
-5. **Open <http://localhost:8080>** in your browser. Choose your federal state and start.
+- **Chrome or Edge (Windows, Mac):** click the install icon at the right of the address bar.
+- **Safari on Mac:** menu **File** → **Add to Dock**.
+- **iPhone or iPad:** in Safari, tap **Share** → **Add to Home Screen**.
+- **Android:** in Chrome, open the menu → **Install app** or **Add to Home screen**.
 
-## Next time
+Install before you start studying: on some devices the installed app keeps its own progress,
+separate from the browser.
 
-Open Docker Desktop, then go to <http://localhost:8080>. The app normally starts together
-with Docker. If the page does not load, repeat steps 3 and 4.
+## Run it on your own computer instead
 
-To stop the app, run this in the same folder:
+If you prefer not to use the website, install
+[Docker Desktop](https://www.docker.com/products/docker-desktop/), download this project
+(green **Code** button → **Download ZIP**), open a terminal in the unzipped folder and run:
 
-    docker compose down
+    docker compose up -d --build
 
-## Use it on your phone
-
-Your computer must be on, and the phone on the same Wi-Fi. Only do this on a network you
-trust, because everyone on it can then open the app.
-
-1. In the project folder, run:
-   - Mac or Linux: `HOST=0.0.0.0 docker compose up -d`
-   - Windows: `$env:HOST="0.0.0.0"; docker compose up -d`
-2. Find your computer's IP address (in its Wi-Fi or network settings).
-3. On the phone, open `http://THAT-ADDRESS:8080`, for example `http://192.168.1.20:8080`.
-
-The phone keeps its own progress, separate from your computer.
+Then open <http://localhost:8080>. Stop it with `docker compose down`.
 
 ## Your progress
 
@@ -81,15 +69,6 @@ Progress is saved in the browser you use. It is lost if you clear that browser's
 
 - Change your state or switch between dark and light in **Settings**.
 - On a keyboard: `1`–`4` choose an answer, `←` `→` move between questions, `b` bookmarks.
-
-## If something goes wrong
-
-| Problem                                | What to do                                                           |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| `docker: command not found` or similar | Install Docker Desktop, open it, then open a new terminal            |
-| "Cannot connect to the Docker daemon"  | Docker Desktop is not running. Open it and wait a moment             |
-| "Port is already allocated"            | Another program uses port 8080. See [DEVELOPMENT.md](DEVELOPMENT.md) |
-| The page looks old after an update     | Reload with `Ctrl`+`Shift`+`R` (Mac: `Cmd`+`Shift`+`R`)              |
 
 ## How reliable is the content?
 

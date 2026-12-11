@@ -2,13 +2,18 @@ DEV_IMAGE := ebt-quiz-dev
 TOOLS_IMAGE := ebt-quiz-tools
 RUN := docker run --rm -u $(shell id -u):$(shell id -g) -v "$(CURDIR)":/app $(DEV_IMAGE)
 
-.PHONY: up down clean catalog dev-image lint fmt test check hooks
+.PHONY: up down clean deploy catalog dev-image lint fmt test check hooks
 
 up:
 	docker compose up -d --build
 
 down:
 	docker compose down
+
+# Publish the app to GitHub Pages. Forks: make deploy DOMAIN=your.domain
+DOMAIN ?= ebt.asankar.de
+deploy: check
+	sh tools/deploy.sh $(DOMAIN)
 
 # Remove everything the other targets created: container, network, volumes, this project's
 # images and downloaded or cached files. Source files, git and shared base images stay.
