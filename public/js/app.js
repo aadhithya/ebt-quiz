@@ -208,6 +208,7 @@ function home() {
   return [
     greeting(),
     banner(all, seen),
+    h("h2", {}, "Statistics"),
     h(
       "div",
       { class: "figures" },
@@ -220,15 +221,18 @@ function home() {
       ),
       figure(mocks ? passed / mocks : 0, `${passed}`, `of ${mocks}`, "Mocks passed"),
     ),
-    wrong > 0 &&
-      tile("#/practice/mistakes", "repeat", "Practise your mistakes", `${wrong} waiting`),
     !judged.length &&
       h(
         "p",
         { class: "card muted" },
         "Answer at least 5 questions in a topic to see how you are doing in it.",
       ),
-    list("Needs practice", weak),
+    (wrong > 0 || weak.length > 0) && [
+      h("h2", {}, "Needs practice"),
+      wrong > 0 &&
+        tile("#/practice/mistakes", "repeat", "Practise your mistakes", `${wrong} waiting`),
+      weak.length > 0 && h("div", { class: "group" }, weak.map(topicRow)),
+    ],
     list("Going well", strong),
     mocks > 0 && [
       h("h2", {}, "Recent mock tests"),
