@@ -70,6 +70,59 @@ function applyTheme() {
 
 // ---------- screens ----------
 
+// Chrome and Edge hand us their install prompt; iPhones and iPads only allow instructions.
+let installPrompt = null;
+const installed = () =>
+  window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isApple = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+
+// `dismissible` is the card on Home; Settings always offers it.
+function installCard(dismissible) {
+  if (installed() || (!installPrompt && !isApple())) return null;
+  if (dismissible && progress.settings.installHidden) return null;
+  const add = async () => {
+    const prompted = installPrompt;
+    installPrompt = null; // a prompt can be used only once
+    await prompted.prompt();
+    render({ keepScroll: true });
+  };
+  const dismiss = () => {
+    progress.settings.installHidden = true;
+    save();
+    render({ keepScroll: true });
+  };
+  return h(
+    "section",
+    { class: "card install" },
+    h(
+      "div",
+      { class: "tile" },
+      h("img", { class: "app-icon", src: "icons/icon-192.png", alt: "" }),
+      h(
+        "span",
+        { class: "grow" },
+        h("strong", {}, "Add to your home screen"),
+        h(
+          "span",
+          {},
+          installPrompt
+            ? "Opens like an app and works offline."
+            : "In your browser, tap Share, then “Add to Home Screen”.",
+        ),
+      ),
+    ),
+    (installPrompt || dismissible) &&
+      h(
+        "div",
+        { class: "actions" },
+        dismissible && h("button", { class: "link", onclick: dismiss }, "Not now"),
+        installPrompt && h("button", { class: "primary", onclick: add }, "Add"),
+      ),
+  );
+}
+
 // The system's share sheet where there is one, otherwise the link is copied.
 function shareButton() {
   const text =
@@ -200,6 +253,7 @@ function home() {
     return [
       greeting(),
       banner(all, seen),
+      installCard(true),
       h("h2", {}, "Get started"),
       h(
         "div",
@@ -232,6 +286,7 @@ function home() {
   return [
     greeting(),
     banner(all, seen),
+    installCard(true),
     h("h2", {}, "Stats"),
     h(
       "div",
@@ -956,6 +1011,7 @@ function settings() {
       h("strong", {}, "Appearance"),
       themePicker(),
     ),
+    installCard(false),
     shareButton(),
     h("h2", {}, "Your data"),
     h(
@@ -1047,6 +1103,16 @@ function render({ keepScroll = false } = {}) {
   }
 }
 
+// Registered at once: the browser may fire this before the questions have loaded.
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  const page = location.hash.replace(/^#\/?/, "");
+  if (byId.size && progress.settings.onboarded && ["", "settings"].includes(page)) {
+    render({ keepScroll: true });
+  }
+});
+
 async function start() {
   applyTheme();
   // Only available over https or on localhost; the app works without it.
@@ -1071,6 +1137,10 @@ async function start() {
   window.addEventListener("hashchange", () => {
     opened.clear();
     render();
+  });
+  window.addEventListener("appinstalled", () => {
+    installPrompt = null;
+    render({ keepScroll: true });
   });
   window.addEventListener("keydown", (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;

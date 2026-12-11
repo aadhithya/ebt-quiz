@@ -115,6 +115,7 @@ test("normalise keeps good data and drops bad data", () => {
     onboarded: true,
     name: "Alex",
     examDate: "2027-01-22",
+    installHidden: true,
   };
   recordAnswer(p, "1", false);
   assert.deepEqual(normalise(JSON.parse(JSON.stringify(p))), p);

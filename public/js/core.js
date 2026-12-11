@@ -40,6 +40,7 @@ export function freshProgress() {
       onboarded: false,
       examDate: "",
       name: "",
+      installHidden: false,
     },
     stats: {},
     bookmarks: [],
@@ -59,6 +60,7 @@ export function normalise(data) {
     if (settings.theme === "light") clean.settings.theme = "light";
     if (settings.explain === "de") clean.settings.explain = "de";
     clean.settings.onboarded = settings.onboarded === true;
+    clean.settings.installHidden = settings.installHidden === true;
     if (typeof settings.name === "string") clean.settings.name = settings.name.slice(0, 40);
     if (/^\d{4}-\d{2}-\d{2}$/.test(settings.examDate)) clean.settings.examDate = settings.examDate;
   }

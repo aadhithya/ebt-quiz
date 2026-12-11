@@ -37,6 +37,8 @@ start. There is nothing to download.
 
 ## Install it as an app (optional)
 
+Where your browser allows it, the app offers an **Add** button on its home screen. Otherwise:
+
 Installed, it has its own icon and also works without internet.
 
 - **Chrome or Edge (Windows, Mac):** click the install icon at the right of the address bar.
