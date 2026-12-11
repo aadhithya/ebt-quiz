@@ -65,8 +65,6 @@ function applyTheme() {
 
 // ---------- screens ----------
 
-const backHome = () => h("a", { class: "back", href: "#/" }, icon("back"), "Home");
-
 function tile(href, symbol, title, detail) {
   return h(
     "a",
@@ -100,16 +98,36 @@ function topicRow(row) {
   );
 }
 
+// The four ways to practise and the topic list; used on the home and practice screens.
+function practiceTiles() {
+  const all = myPool();
+  const wrong = all.filter((q) => isMistake(progress.stats[q.id])).length;
+  const marked = all.filter((q) => progress.bookmarks.includes(q.id)).length;
+  return [
+    tile("#/practice/all", "list", "All 300 in order", "Pick up where you left off"),
+    tile("#/practice/state", "pin", `${STATES[myState()]} questions`, "The 10 for your state"),
+    tile("#/practice/mistakes", "repeat", "Mistakes", `${wrong} to practise again`),
+    tile("#/practice/bookmarks", "bookmark", "Bookmarks", `${marked} saved`),
+  ];
+}
+
+function byTopic() {
+  const order = Object.keys(topics.labels);
+  const rows = topicStats(myPool(), topics, progress).sort(
+    (a, b) => order.indexOf(a.key) - order.indexOf(b.key),
+  );
+  return [h("h2", {}, "Practise by topic"), h("div", { class: "group" }, rows.map(topicRow))];
+}
+
+function practiceMenu() {
+  return [h("h1", {}, "Practice"), h("div", { class: "grid" }, practiceTiles()), byTopic()];
+}
+
 function home() {
   const all = myPool();
   const seen = all.filter((q) => progress.stats[q.id]).length;
-  const wrong = all.filter((q) => isMistake(progress.stats[q.id])).length;
-  const marked = all.filter((q) => progress.bookmarks.includes(q.id)).length;
   const last = progress.mocks.at(-1);
-  const order = Object.keys(topics.labels);
-  const rows = topicStats(all, topics, progress).sort(
-    (a, b) => order.indexOf(a.key) - order.indexOf(b.key),
-  );
+  const [inOrder, forState, mistakes, bookmarks] = practiceTiles();
   return [
     h(
       "section",
@@ -126,20 +144,19 @@ function home() {
     h(
       "div",
       { class: "grid" },
-      tile("#/practice/all", "list", "All 300 in order", "Pick up where you left off"),
-      tile("#/practice/state", "pin", `${STATES[myState()]} questions`, "The 10 for your state"),
+      inOrder,
+      forState,
       tile(
         "#/mock",
         "clock",
         progress.activeMock ? "Resume mock test" : "Mock test",
         last ? `Last result: ${last.score}/${last.total}` : "33 questions, 60 minutes",
       ),
-      tile("#/practice/mistakes", "repeat", "Mistakes", `${wrong} to practise again`),
-      tile("#/practice/bookmarks", "bookmark", "Bookmarks", `${marked} saved`),
+      mistakes,
+      bookmarks,
       tile("#/stats", "chart", "Statistics", "Find your weak areas"),
     ),
-    h("h2", {}, "Practise by topic"),
-    h("div", { class: "group" }, rows.map(topicRow)),
+    byTopic(),
   ];
 }
 
@@ -378,7 +395,6 @@ function summary() {
     render();
   };
   return [
-    backHome(),
     h(
       "section",
       { class: "card done" },
@@ -406,7 +422,7 @@ function summary() {
 
 function practice() {
   if (!session.ids.length) {
-    return [backHome(), h("h1", {}, session.title), h("p", { class: "card" }, session.empty)];
+    return [h("h1", {}, session.title), h("p", { class: "card" }, session.empty)];
   }
   if (session.finished) return summary();
   const { ids, index, chosen } = session;
@@ -434,7 +450,6 @@ function practice() {
     return s.streak > 0 ? "right" : "wrong";
   };
   return [
-    backHome(),
     h("h1", {}, session.title),
     h("p", { class: "muted" }, `${index + 1} of ${ids.length}`),
     meter((index + 1) / ids.length),
@@ -787,6 +802,7 @@ function render({ keepScroll = false } = {}) {
     session = null;
     if (page === "mock") view = mockScreen();
     else if (page === "result") view = result(Number(kind));
+    else if (page === "practice") view = practiceMenu();
     else if (page === "stats") view = stats();
     else if (page === "settings") view = settings();
     else view = home();
@@ -795,7 +811,8 @@ function render({ keepScroll = false } = {}) {
   main.replaceChildren(...view.flat(Infinity).filter(Boolean));
   window.scrollTo(0, keepScroll ? y : 0);
   for (const link of document.querySelectorAll("#menu a")) {
-    const current = page === "result" ? "mock" : route;
+    // Screens inside a tab keep that tab highlighted.
+    const current = page === "result" ? "mock" : page;
     link.toggleAttribute("data-active", link.getAttribute("href") === `#/${current}`);
   }
 }
