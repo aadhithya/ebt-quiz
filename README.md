@@ -5,7 +5,7 @@ Deutschland** test at **<https://ebt.asankar.de>**. Free, no account, no ads, an
 leave your device.
 
 This is a private project, not an official one. It is not connected to the BAMF or any
-authority.
+authority. It is provided as is, with no warranties or guarantees.
 
 ![The home screen, with practice modes and topics](docs/screenshot.png)
 
