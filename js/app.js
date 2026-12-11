@@ -60,7 +60,7 @@ function applyTheme() {
   const { theme } = progress.settings;
   document.documentElement.dataset.theme = theme;
   const bar = document.querySelector('meta[name="theme-color"]');
-  bar.content = theme === "light" ? "#f5f5f7" : "#000000";
+  bar.content = theme === "light" ? "#fff8f4" : "#121212";
 }
 
 // ---------- screens ----------
@@ -714,16 +714,16 @@ function settings() {
     h("h2", {}, "Your data"),
     h(
       "div",
-      { class: "card form" },
+      { class: "card form data" },
       h(
         "p",
         {},
         "Progress is stored only in this browser. Export it to back it up or move it to another device.",
       ),
-      h("button", { onclick: exportData }, "Export progress"),
+      h("button", { class: "primary", onclick: exportData }, "Export progress"),
       h(
         "label",
-        {},
+        { class: "file" },
         "Import progress",
         h("input", { type: "file", accept: ".json", onchange: importData }),
       ),
