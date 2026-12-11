@@ -20,6 +20,26 @@ import {
 import { h, icon, meter, ring } from "./ui.js";
 
 const STORAGE_KEY = "ebt-progress";
+const ICON_CREDIT = "https://www.flaticon.com/free-icons/germany";
+// Something each state is known for, drawn by the device's own emoji font.
+const STATE_EMOJI = {
+  BW: "🚗",
+  BY: "🥨",
+  BE: "🐻",
+  BB: "🦅",
+  HB: "🐓",
+  HH: "⚓",
+  HE: "🍎",
+  MV: "🏖️",
+  NI: "🐎",
+  NW: "⛏️",
+  RP: "🍇",
+  SL: "🏭",
+  SN: "🏰",
+  ST: "🌌",
+  SH: "🐑",
+  TH: "🌭",
+};
 const main = document.querySelector("main");
 
 let questions = [];
@@ -171,11 +191,13 @@ function welcome() {
           go.disabled = false;
         },
       },
+      h("span", { class: "emoji", "aria-hidden": "true" }, STATE_EMOJI[code]),
       name,
     );
     return button;
   });
   return [
+    h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
     h("h1", {}, "Willkommen!"),
     h(
       "p",
@@ -183,6 +205,12 @@ function welcome() {
       "Which federal state do you live in? Your test includes questions about it. You can change this later in Settings.",
     ),
     h("div", { class: "choices", role: "group", "aria-label": "Federal state" }, buttons),
+    h(
+      "p",
+      { class: "muted credit" },
+      "App icon: ",
+      h("a", { href: ICON_CREDIT, target: "_blank", rel: "noopener" }, "MEDZ on Flaticon"),
+    ),
     h("div", { class: "start" }, go),
   ];
 }
@@ -748,7 +776,7 @@ function about() {
       "General",
       link("Open source", "GitHub", "https://github.com/aadhithya/ebt-quiz"),
       link("Made by", "asankar.de", "https://asankar.de"),
-      link("App icon", "MEDZ on Flaticon", "https://www.flaticon.com/free-icons/germany"),
+      link("App icon", "MEDZ on Flaticon", ICON_CREDIT),
     ),
   ];
 }
