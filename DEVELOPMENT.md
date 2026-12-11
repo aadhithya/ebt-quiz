@@ -21,8 +21,8 @@ first if you already have some.
 
 ## Version
 
-The About section shows the version from `public/js/version.js` (raise it for each release)
-and the date the site was built.
+The About section shows the build date and commit, stamped into `public/js/version.js` by
+`make up` and `make deploy`.
 
 ## Updating the questions
 

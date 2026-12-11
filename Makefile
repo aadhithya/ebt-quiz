@@ -5,7 +5,7 @@ RUN := docker run --rm -u $(shell id -u):$(shell id -g) -v "$(CURDIR)":/app $(DE
 .PHONY: up down clean deploy deploy-latest catalog dev-image lint fmt test check hooks
 
 up:
-	docker compose up -d --build
+	COMMIT=$$(git rev-parse --short HEAD 2>/dev/null) docker compose up -d --build
 
 down:
 	docker compose down

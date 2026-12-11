@@ -7,6 +7,7 @@ const globals = Object.fromEntries(
     "fetch",
     "localStorage",
     "navigator",
+    "prompt",
     "caches",
     "self",
     "Request",

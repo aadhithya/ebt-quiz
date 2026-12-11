@@ -10,7 +10,9 @@ mkdir "$work/site"
 cp -R public/. "$work/site/"
 # A changed sw.js makes installed apps download everything again, new pictures included.
 echo "// build $(git rev-parse --short HEAD)" >> "$work/site/sw.js"
-sed "s/BUILT = \"\"/BUILT = \"$(date -u +%F)\"/" public/js/version.js > "$work/site/js/version.js"
+sed -e "s/BUILT = \"\"/BUILT = \"$(date -u +%F)\"/" \
+  -e "s/COMMIT = \"\"/COMMIT = \"$(git rev-parse --short HEAD)\"/" \
+  public/js/version.js > "$work/site/js/version.js"
 echo "$domain" > "$work/site/CNAME"
 touch "$work/site/.nojekyll"
 

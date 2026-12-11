@@ -21,9 +21,11 @@ import {
   showDate,
 } from "./core.js";
 import { h, icon, meter, ring } from "./ui.js";
-import { BUILT, VERSION } from "./version.js";
+import { BUILT, COMMIT } from "./version.js";
 
 const STORAGE_KEY = "ebt-progress";
+const APP_URL = "https://ebt.asankar.de";
+const REPO_URL = "https://github.com/aadhithya/ebt-quiz";
 const ICON_CREDIT = "https://www.flaticon.com/free-icons/germany";
 const main = document.querySelector("main");
 
@@ -67,6 +69,26 @@ function applyTheme() {
 }
 
 // ---------- screens ----------
+
+// The system's share sheet where there is one, otherwise the link is copied.
+function shareButton() {
+  const text = "Practise for the German Einbürgerungstest with this free app:";
+  const caption = h("span", {}, "Share this app");
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "Einbürgerungstest trainer", text, url: APP_URL });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${APP_URL}`);
+      caption.textContent = "Link copied";
+    } catch (error) {
+      // Closing the share sheet is not a failure.
+      if (error.name !== "AbortError") prompt("Copy this link:", APP_URL);
+    }
+  };
+  return h("button", { class: "primary share", onclick: share }, icon("share"), caption);
+}
 
 function tile(href, symbol, title, detail) {
   return h(
@@ -189,6 +211,7 @@ function home() {
         ),
         tile("#/mock", "clock", "2. Take a mock test", "See whether you would pass today"),
       ),
+      shareButton(),
     ];
   }
   const passed = progress.mocks.filter((m) => m.score >= EXAM.passNaturalisation).length;
@@ -268,6 +291,7 @@ function home() {
         !progress.activeMock &&
         h("a", { class: "button link", href: "#/mock" }, `Show all ${mocks}`),
     ],
+    shareButton(),
   ];
 }
 
@@ -931,6 +955,7 @@ function settings() {
       h("strong", {}, "Appearance"),
       themePicker(),
     ),
+    shareButton(),
     h("h2", {}, "Your data"),
     h(
       "div",
@@ -979,9 +1004,9 @@ function about() {
     ),
     section(
       "General",
-      fact("Version", VERSION),
-      BUILT && fact("Built", longDate(new Date(`${BUILT}T00:00:00`))),
-      link("Open source", "GitHub", "https://github.com/aadhithya/ebt-quiz"),
+      BUILT && fact("Build date", longDate(new Date(`${BUILT}T00:00:00`))),
+      COMMIT && link("Commit", COMMIT, `${REPO_URL}/commit/${COMMIT}`),
+      link("Open source", "GitHub", REPO_URL),
       link("Made by", "asankar.de", "https://asankar.de"),
       link("App icon", "MEDZ on Flaticon", ICON_CREDIT),
     ),
