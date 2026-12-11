@@ -30,6 +30,7 @@ test("the catalogue is complete and well formed", () => {
   assert.equal(byId.size, 460);
   for (const q of questions) {
     assert.equal(q.options.length, 4, q.id);
+    assert.doesNotMatch(q.question, /^\d+\./, q.id);
     assert.ok([0, 1, 2, 3].includes(q.correct), q.id);
     if (q.image) {
       assert.ok(existsSync(new URL(`../public/${q.image}`, import.meta.url)), q.id);

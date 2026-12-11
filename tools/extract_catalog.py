@@ -191,7 +191,8 @@ def main(pdf, root):
             "id": q["id"],
             "state": q["state"],
             "number": q["number"],
-            "question": join(q["stem"]),
+            # The PDF repeats the number inside two questions.
+            "question": join(q["stem"]).removeprefix(f"{q['number']}. "),
             "options": [join(o) for o in q["options"]],
             "correct": key.get(q["id"]),
             "image": None,
