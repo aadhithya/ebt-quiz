@@ -21,25 +21,6 @@ import { h, icon, meter, ring } from "./ui.js";
 
 const STORAGE_KEY = "ebt-progress";
 const ICON_CREDIT = "https://www.flaticon.com/free-icons/germany";
-// Something each state is known for, drawn by the device's own emoji font.
-const STATE_EMOJI = {
-  BW: "🚗",
-  BY: "🥨",
-  BE: "🐻",
-  BB: "🦅",
-  HB: "🐓",
-  HH: "⚓",
-  HE: "🍎",
-  MV: "🏖️",
-  NI: "🐎",
-  NW: "⛏️",
-  RP: "🍇",
-  SL: "🏭",
-  SN: "🏰",
-  ST: "🌌",
-  SH: "🐑",
-  TH: "🌭",
-};
 const main = document.querySelector("main");
 
 let questions = [];
@@ -78,7 +59,7 @@ function applyTheme() {
   const { theme } = progress.settings;
   document.documentElement.dataset.theme = theme;
   const bar = document.querySelector('meta[name="theme-color"]');
-  bar.content = theme === "light" ? "#fbf3e4" : "#000000";
+  bar.content = theme === "light" ? "#f5f5f7" : "#000000";
 }
 
 // ---------- screens ----------
@@ -191,7 +172,6 @@ function welcome() {
           go.disabled = false;
         },
       },
-      h("span", { class: "emoji", "aria-hidden": "true" }, STATE_EMOJI[code]),
       name,
     );
     return button;

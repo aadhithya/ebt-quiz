@@ -1,7 +1,7 @@
 /*
  * Design tokens and component patterns adapted from the Apple design system in
  * https://github.com/sscargal/ClaudeDesignSystems (MIT, see NOTICE.md).
- * The only accent is #3b5998. Dark mode uses a lighter tint of it for text, for contrast.
+ * The only accent is the app icon's cream, deepened where the light theme needs contrast.
  */
 :root {
   color-scheme: dark;
@@ -11,14 +11,17 @@
   --glass: rgba(44, 44, 50, 0.48);
   --edge: rgba(255, 255, 255, 0.12);
   --shine: rgba(255, 255, 255, 0.08);
-  --glow: rgba(59, 89, 152, 0.5);
+  --glow: rgba(243, 227, 195, 0.1);
   --label: #ffffff;
   --muted: rgba(235, 235, 245, 0.62);
   --separator: rgba(255, 255, 255, 0.12);
   --fill: rgba(118, 118, 128, 0.24);
-  --blue: #8b9dc3;
-  --blue-solid: #3b5998;
-  --blue-soft: rgba(59, 89, 152, 0.35);
+  --accent: #f3e3c3;
+  --accent-graphic: #f3e3c3;
+  --on-accent: #2b1d0a;
+  --accent-edge: transparent;
+  --accent-solid: #f3e3c3;
+  --accent-soft: rgba(243, 227, 195, 0.16);
   --green: #32d74b;
   --green-soft: rgba(50, 215, 75, 0.16);
   --red: #ff453a;
@@ -34,19 +37,22 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #fbf3e4;
-  --surface: rgba(255, 252, 244, 0.55);
-  --raised: #fffdf8;
-  --glass: rgba(255, 250, 238, 0.58);
-  --edge: rgba(74, 42, 18, 0.11);
+  --bg: #f5f5f7;
+  --surface: rgba(255, 255, 255, 0.48);
+  --raised: #ffffff;
+  --glass: rgba(255, 255, 255, 0.52);
+  --edge: rgba(0, 0, 0, 0.08);
   --shine: rgba(255, 255, 255, 0.9);
-  --glow: rgba(59, 89, 152, 0.12);
+  --glow: rgba(214, 180, 112, 0.14);
   --label: #000000;
-  --muted: rgba(43, 24, 8, 0.64);
-  --separator: rgba(74, 42, 18, 0.13);
-  --fill: rgba(140, 100, 50, 0.1);
-  --blue: #3b5998;
-  --blue-soft: rgba(59, 89, 152, 0.12);
+  --muted: rgba(0, 0, 0, 0.6);
+  --separator: rgba(0, 0, 0, 0.12);
+  --fill: rgba(118, 118, 128, 0.12);
+  --accent: #76571c;
+  --accent-graphic: #c4a060;
+  --on-accent: #2b1d0a;
+  --accent-edge: rgba(118, 87, 28, 0.28);
+  --accent-soft: rgba(214, 180, 112, 0.22);
   --green: #1a7f37;
   --green-soft: rgba(52, 199, 89, 0.14);
   --red: #d70015;
@@ -106,7 +112,7 @@ h2 {
   font-weight: 600;
 }
 a {
-  color: var(--blue);
+  color: var(--accent);
 }
 .muted {
   color: var(--muted);
@@ -119,7 +125,7 @@ a {
   fill: currentColor;
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -181,8 +187,8 @@ body::before {
   white-space: nowrap;
 }
 #menu a[data-active] {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -207,7 +213,7 @@ button,
   gap: 8px;
   padding: 8px 22px;
   border-radius: var(--pill);
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -225,8 +231,9 @@ button:disabled {
   transform: none;
 }
 .primary {
-  background: var(--blue-solid);
-  color: #ffffff;
+  background: var(--accent-solid);
+  box-shadow: inset 0 0 0 1px var(--accent-edge);
+  color: var(--on-accent);
 }
 .danger {
   color: var(--red);
@@ -272,7 +279,7 @@ ol.card {
   text-decoration: none;
 }
 .tile:hover {
-  border-color: var(--blue);
+  border-color: var(--accent);
 }
 .tile > .icon {
   color: var(--muted);
@@ -296,8 +303,9 @@ ol.card {
   height: 40px;
   flex: none;
   border-radius: 10px;
-  background: var(--blue-solid);
-  color: #ffffff;
+  background: var(--accent-solid);
+  box-shadow: inset 0 0 0 1px var(--accent-edge);
+  color: var(--on-accent);
 }
 .grow {
   display: grid;
@@ -316,7 +324,7 @@ ol.card {
 .go {
   display: flex;
   align-items: center;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 15px;
 }
 
@@ -335,7 +343,7 @@ ol.card {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--blue-solid);
+  background: var(--accent-graphic);
 }
 .ring {
   display: grid;
@@ -358,7 +366,7 @@ ol.card {
   stroke: var(--fill);
 }
 .ring .arc {
-  stroke: var(--blue-solid);
+  stroke: var(--accent-graphic);
   stroke-linecap: round;
 }
 .ring div {
@@ -435,11 +443,6 @@ ol.card {
   width: 88px;
   border-radius: 20px;
 }
-.emoji {
-  flex: none;
-  font-size: 24px;
-  line-height: 1;
-}
 .credit {
   text-align: center;
 }
@@ -455,8 +458,8 @@ ol.card {
   font-weight: 400;
 }
 .choice[aria-pressed="true"] {
-  background: var(--blue-soft);
-  box-shadow: inset 0 0 0 2px var(--blue);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .start {
   position: sticky;
@@ -508,8 +511,8 @@ ol.card {
   color: var(--muted);
 }
 .bookmark[aria-pressed="true"] {
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .options {
   display: grid;
@@ -525,7 +528,7 @@ ol.card {
   text-align: left;
 }
 .option:not(:disabled):hover {
-  background: var(--blue-soft);
+  background: var(--accent-soft);
 }
 .option .text {
   flex: 1;
@@ -542,8 +545,8 @@ ol.card {
   white-space: nowrap;
 }
 .option.chosen {
-  background: var(--blue-soft);
-  box-shadow: inset 0 0 0 2px var(--blue);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .option.right {
   background: var(--green-soft);
@@ -617,8 +620,8 @@ ol.card {
   font-weight: 400;
 }
 .dot.chosen {
-  background: var(--blue-solid);
-  color: #ffffff;
+  background: var(--accent-solid);
+  color: var(--on-accent);
 }
 .dot.right {
   background: var(--green-soft);
@@ -634,7 +637,7 @@ ol.card {
 }
 summary {
   padding: 12px 0;
-  color: var(--blue);
+  color: var(--accent);
   cursor: pointer;
 }
 
@@ -684,10 +687,11 @@ summary {
   transition: transform 200ms var(--spring);
 }
 .form input[type="checkbox"]:checked {
-  background: var(--blue-solid);
+  background: var(--accent-graphic);
 }
 .form input[type="checkbox"]:checked::after {
   transform: translateX(20px);
+  background: var(--on-accent);
 }
 h3 {
   margin: 20px 4px 8px;
@@ -758,8 +762,8 @@ a.row:focus-visible {
     --glow: transparent;
   }
   :root[data-theme="light"] {
-    --surface: #fffdf8;
-    --glass: #fffdf8;
+    --surface: #ffffff;
+    --glass: #ffffff;
     --glow: transparent;
   }
 }
