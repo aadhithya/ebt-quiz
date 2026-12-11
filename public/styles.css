@@ -882,7 +882,7 @@ main:has(.dock) {
   top: calc(8px + env(safe-area-inset-top));
   z-index: 100;
   margin-bottom: 12px;
-  padding: 16px 20px;
+  padding: 12px 20px;
   border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -906,21 +906,6 @@ main:has(.dock) {
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
-.timer .track {
-  height: 12px;
-  margin-top: 12px;
-  overflow: hidden;
-  border-radius: var(--pill);
-  background: var(--bg);
-}
-.timer .track div {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent-graphic);
-}
 .timer.low .time {
   color: var(--red);
-}
-.timer.low .track div {
-  background: var(--red);
 }
