@@ -107,7 +107,7 @@ function practiceTiles() {
     tile("#/practice/all", "list", "All 300 in order", "Pick up where you left off"),
     tile("#/practice/state", "pin", `${STATES[myState()]} questions`, "The 10 for your state"),
     tile("#/practice/mistakes", "repeat", "Mistakes", `${wrong} to practise again`),
-    tile("#/practice/bookmarks", "bookmark", "Bookmarks", `${marked} saved`),
+    tile("#/practice/bookmarks", "bookmark", "Saved questions", `${marked} saved`),
   ];
 }
 
@@ -255,20 +255,11 @@ function home() {
             ),
           )
           .reverse()
-          .slice(0, allMocks ? undefined : 3),
+          .slice(0, 3),
       ),
       mocks > 3 &&
-        h(
-          "button",
-          {
-            class: "link",
-            onclick: () => {
-              allMocks = !allMocks;
-              render({ keepScroll: true });
-            },
-          },
-          allMocks ? "Show fewer" : `Show all ${mocks}`,
-        ),
+        !progress.activeMock &&
+        h("a", { class: "button link", href: "#/mock" }, `Show all ${mocks}`),
     ],
   ];
 }
@@ -292,7 +283,6 @@ const dateInput = (onchange) =>
   h("input", { type: "date", value: progress.settings.examDate ?? "", onchange });
 
 let step = 1;
-let allMocks = false;
 
 function themePicker() {
   const choice = (theme, name) =>
@@ -419,9 +409,9 @@ const SESSIONS = {
     empty: `Nothing to repeat. A missed question appears here until you answer it correctly ${CLEAR_STREAK} times in a row.`,
   },
   bookmarks: {
-    title: "Bookmarks",
+    title: "Saved questions",
     ids: () => myPool().filter((q) => progress.bookmarks.includes(q.id)),
-    empty: "No bookmarks yet. Use the bookmark icon on any question.",
+    empty: "No saved questions yet. Use the bookmark icon on any question to save it.",
   },
   topic: {
     title: "Topic practice",
@@ -532,8 +522,8 @@ function questionCard(q, { chosen, reveal, onChoose }) {
         "button",
         {
           class: "bookmark",
-          "aria-label": "Bookmark",
-          title: marked ? "Remove bookmark" : "Bookmark this question",
+          "aria-label": "Save question",
+          title: marked ? "Remove from saved questions" : "Save this question",
           "aria-pressed": String(marked),
           onclick: mark,
         },
@@ -685,23 +675,73 @@ function mockScreen() {
       save();
       render();
     };
+    const past = progress.mocks;
+    const passed = past.filter((m) => m.score >= EXAM.passNaturalisation).length;
+    const best = Math.max(0, ...past.map((m) => m.score));
+    const fact = (value, text) =>
+      h("div", { class: "card fact" }, h("strong", {}, String(value)), h("span", {}, text));
+    const rules = h(
+      "div",
+      { class: "facts" },
+      fact(EXAM.general + EXAM.regional, "questions"),
+      fact(EXAM.minutes, "minutes"),
+      fact(EXAM.passNaturalisation, "to pass"),
+    );
+    const about = h(
+      "p",
+      { class: "muted centred" },
+      `Like the real test: ${EXAM.general} general questions and ${EXAM.regional} for ${STATES[myState()]}. No feedback until you hand in. The orientation course test (Leben in Deutschland) needs ${EXAM.passOrientation}.`,
+    );
+    const button = h(
+      "div",
+      { class: "dock" },
+      h("button", { class: "primary", onclick: start }, "Start mock test"),
+    );
+    if (!past.length) {
+      return [
+        h("h1", {}, "Mock test"),
+        h(
+          "div",
+          { class: "intro" },
+          h("span", { class: "badge big" }, icon("clock")),
+          h("h2", {}, "Would you pass today?"),
+        ),
+        rules,
+        about,
+        button,
+      ];
+    }
+    const row = (m, i) => {
+      const ok = m.score >= EXAM.passNaturalisation;
+      return h(
+        "a",
+        { class: "topic", href: `#/result/${i}` },
+        h("span", { class: `mark ${ok ? "right" : "wrong"}` }, String(m.score)),
+        h(
+          "span",
+          { class: "grow" },
+          h("strong", {}, ok ? "Passed" : "Not passed"),
+          h(
+            "span",
+            {},
+            `${new Date(m.at).toLocaleDateString("en-GB", { day: "numeric", month: "long" })} · ${clock(m.seconds)} used`,
+          ),
+        ),
+        icon("chevron"),
+      );
+    };
     return [
       h("h1", {}, "Mock test"),
       h(
         "div",
-        { class: "card" },
-        h(
-          "p",
-          {},
-          `Like the real test: ${EXAM.general} general questions and ${EXAM.regional} for ${STATES[myState()]}, in ${EXAM.minutes} minutes. No feedback until you hand in.`,
-        ),
-        h(
-          "p",
-          {},
-          `Pass mark: ${EXAM.passNaturalisation} correct for naturalisation (Einbürgerungstest), ${EXAM.passOrientation} for the orientation course test (Leben in Deutschland).`,
-        ),
-        h("button", { class: "primary", onclick: start }, "Start mock test"),
+        { class: "facts" },
+        fact(`${best}/${EXAM.general + EXAM.regional}`, "best score"),
+        fact(`${passed}/${past.length}`, "passed"),
+        fact(EXAM.passNaturalisation, "to pass"),
       ),
+      h("h2", {}, "Your tests"),
+      h("div", { class: "group" }, past.map(row).reverse()),
+      button,
     ];
   }
   if (remaining() === 0) {
@@ -732,14 +772,41 @@ function mockScreen() {
     save();
     render();
   };
-  const time = h("strong", { class: "clock", role: "timer" }, clock(remaining()));
+  const label = h("div", { class: "sub" });
+  const time = h("div", { class: "time", role: "timer" });
+  const fill = h("div", {});
+  const card = h(
+    "section",
+    { class: "timer" },
+    h(
+      "div",
+      { class: "top" },
+      h("div", {}, label, time),
+      h(
+        "div",
+        { class: "sub end" },
+        `Question ${index + 1} of ${ids.length}`,
+        h("br", {}),
+        `${done} answered`,
+      ),
+    ),
+    h("div", { class: "track", "aria-hidden": "true" }, fill),
+  );
+  const tick = () => {
+    const left = remaining();
+    const low = left <= 5 * 60;
+    card.classList.toggle("low", low);
+    label.textContent = low ? "Almost out of time" : "Time left";
+    time.textContent = clock(left);
+    fill.style.width = `${(left / (EXAM.minutes * 60)) * 100}%`;
+  };
+  tick();
   timer = setInterval(() => {
-    time.textContent = clock(remaining());
+    tick();
     if (remaining() === 0) submitMock();
   }, 1000);
   return [
-    h("h1", {}, "Mock test"),
-    h("p", { class: "status" }, `${index + 1} of ${ids.length} · ${done} answered · `, time),
+    card,
     questionCard(q, { chosen: answers[q.id], reveal: false, onChoose: choose }),
     pager(index, ids.length, go, {
       middle: h("button", { class: "primary", onclick: handIn }, "Hand in"),
@@ -812,7 +879,7 @@ function settings() {
     }
   };
   const reset = () => {
-    if (!confirm("Delete all progress, bookmarks and mock results?")) return;
+    if (!confirm("Delete all progress, saved questions and mock results?")) return;
     progress = { ...freshProgress(), settings: progress.settings };
     save();
     render();

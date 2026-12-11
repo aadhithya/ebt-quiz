@@ -13,7 +13,7 @@ authority.
 
 - **Go through all 300 general questions** in order, and the 10 for your federal state
 - **Take a mock test** like the real one: 33 questions in 60 minutes
-- **Bookmark** questions you find hard
+- **Save questions** you find hard
 - **Repeat your mistakes** until you have got each one right twice in a row
 - **See your weak topics** on the home screen, with a countdown to your test date
 - **Read an explanation** in English or German after answering
@@ -68,7 +68,7 @@ Progress is saved in the browser you use. It is lost if you clear that browser's
 ## Tips
 
 - Change your name, test date, state, or dark and light mode in **Settings**.
-- On a keyboard: `1`–`4` choose an answer, `←` `→` move between questions, `b` bookmarks.
+- On a keyboard: `1`–`4` choose an answer, `←` `→` move between questions, `b` saves the question.
 
 ## How reliable is the content?
 
