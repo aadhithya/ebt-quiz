@@ -664,6 +664,29 @@ summary {
   max-width: 100%;
 }
 
+/* Drop-down with our own arrow; the native one sits against the edge */
+.select {
+  display: grid;
+  align-items: center;
+}
+.select > * {
+  grid-area: 1 / 1;
+}
+.select select {
+  appearance: none;
+  width: 100%;
+  padding-right: 44px;
+}
+.select .icon {
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+  margin-right: 16px;
+  color: var(--muted);
+  transform: rotate(90deg);
+  pointer-events: none;
+}
+
 /* Switch and About */
 .form .toggle {
   display: flex;
