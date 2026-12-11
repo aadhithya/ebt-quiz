@@ -774,7 +774,6 @@ function mockScreen() {
   };
   const label = h("div", { class: "sub" });
   const time = h("div", { class: "time", role: "timer" });
-  const fill = h("div", {});
   const card = h(
     "section",
     { class: "timer" },
@@ -790,7 +789,6 @@ function mockScreen() {
         `${done} answered`,
       ),
     ),
-    h("div", { class: "track", "aria-hidden": "true" }, fill),
   );
   const tick = () => {
     const left = remaining();
@@ -798,7 +796,6 @@ function mockScreen() {
     card.classList.toggle("low", low);
     label.textContent = low ? "Almost out of time" : "Time left";
     time.textContent = clock(left);
-    fill.style.width = `${(left / (EXAM.minutes * 60)) * 100}%`;
   };
   tick();
   timer = setInterval(() => {
