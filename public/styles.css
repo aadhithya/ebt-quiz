@@ -11,6 +11,7 @@
   --raised: #29292c;
   --fill: #29292c;
   --nav: #2c2c30;
+  --nav-active: #3d3a34;
   --label: #f2efea;
   --muted: #bdb8b1;
   --separator: #3a3a3e;
@@ -43,6 +44,7 @@
   --raised: #f5e5da;
   --fill: #f5e5da;
   --nav: #efdfd1;
+  --nav-active: #e6b570;
   --label: #211a13;
   --muted: #50453a;
   --separator: #d4c4b5;
@@ -164,7 +166,7 @@ a {
   white-space: nowrap;
 }
 #menu a[data-active] {
-  background: var(--tonal);
+  background: var(--nav-active);
   color: var(--on-tonal);
 }
 
