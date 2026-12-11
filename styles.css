@@ -922,3 +922,17 @@ main:has(.dock) {
   font-size: 18px;
   font-weight: 700;
 }
+.install .tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+.install .actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
