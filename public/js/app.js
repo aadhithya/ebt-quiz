@@ -559,7 +559,6 @@ function stats() {
   const all = myPool();
   const rows = topicStats(all, topics, progress);
   const right = rows.reduce((sum, r) => sum + r.right, 0);
-  const answers = rows.reduce((sum, r) => sum + r.right + r.wrong, 0);
   const seen = rows.reduce((sum, r) => sum + r.seen, 0);
   const passed = progress.mocks.filter((m) => m.score >= EXAM.passNaturalisation).length;
   const mocks = progress.mocks.length;
@@ -572,16 +571,15 @@ function stats() {
       "div",
       { class: "figures" },
       figure(seen / all.length, `${seen}`, `of ${all.length}`, "Practised"),
-      figure(
-        answers ? right / answers : 0,
-        answers ? percent(right / answers) : "–",
-        "",
-        "Correct",
-      ),
+      figure(seen ? right / seen : 0, seen ? percent(right / seen) : "–", "", "Correct"),
       figure(mocks ? passed / mocks : 0, `${passed}`, `of ${mocks}`, "Mocks passed"),
     ),
     h("h2", {}, "Topics, weakest first"),
-    h("p", { class: "muted" }, "Tap a topic to practise it. The grouping is this app's own."),
+    h(
+      "p",
+      { class: "muted" },
+      "Percentages use your latest answer to each question. Tap a topic to practise it.",
+    ),
     h("div", { class: "group" }, rows.map(topicRow)),
     missed.length > 0 && [
       h("h2", {}, "Most often missed"),

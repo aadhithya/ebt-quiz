@@ -159,27 +159,24 @@ export function finishMock(progress, byId, now) {
 export const topicOf = (question, topics) =>
   question.state ? "regional" : topics.questions[question.id];
 
-// Per-topic accuracy, weakest first; topics with no answers yet go last.
+// Per-topic accuracy: the share of practised questions whose latest answer was right.
+// Weakest first; topics with no answers yet go last.
 export function topicStats(questions, topics, progress) {
   const rows = new Map();
   for (const q of questions) {
     const key = topicOf(q, topics);
     if (!rows.has(key)) {
-      rows.set(key, { key, label: topics.labels[key], total: 0, seen: 0, right: 0, wrong: 0 });
+      rows.set(key, { key, label: topics.labels[key], total: 0, seen: 0, right: 0 });
     }
     const row = rows.get(key);
     row.total++;
     const s = progress.stats[q.id];
     if (!s) continue;
     row.seen++;
-    row.right += s.right;
-    row.wrong += s.wrong;
+    if (s.streak > 0) row.right++;
   }
   return [...rows.values()]
-    .map((row) => {
-      const answers = row.right + row.wrong;
-      return { ...row, accuracy: answers ? row.right / answers : null };
-    })
+    .map((row) => ({ ...row, accuracy: row.seen ? row.right / row.seen : null }))
     .sort((a, b) => (a.accuracy ?? 2) - (b.accuracy ?? 2));
 }
 

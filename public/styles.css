@@ -6,9 +6,12 @@
 :root {
   color-scheme: dark;
   --bg: #000000;
-  --surface: #1c1c1e;
+  --surface: rgba(34, 34, 38, 0.6);
   --raised: #636366;
-  --glass: rgba(28, 28, 30, 0.94);
+  --glass: rgba(34, 34, 38, 0.7);
+  --edge: rgba(255, 255, 255, 0.12);
+  --shine: rgba(255, 255, 255, 0.08);
+  --glow: rgba(59, 89, 152, 0.5);
   --label: #ffffff;
   --muted: rgba(235, 235, 245, 0.62);
   --separator: rgba(255, 255, 255, 0.12);
@@ -32,9 +35,12 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f5f7;
-  --surface: #ffffff;
+  --surface: rgba(255, 255, 255, 0.65);
   --raised: #ffffff;
-  --glass: rgba(255, 255, 255, 0.94);
+  --glass: rgba(255, 255, 255, 0.72);
+  --edge: rgba(0, 0, 0, 0.08);
+  --shine: rgba(255, 255, 255, 0.9);
+  --glow: rgba(59, 89, 152, 0.22);
   --label: #000000;
   --muted: rgba(0, 0, 0, 0.6);
   --separator: rgba(0, 0, 0, 0.12);
@@ -75,7 +81,7 @@ main,
 }
 main {
   max-width: 760px;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
 }
 #warning {
   color: var(--red);
@@ -121,46 +127,65 @@ a {
   outline-offset: 2px;
 }
 
-/* Flat surfaces with a hairline border */
+/* Glass surfaces over a faint glow of the one accent colour */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(48rem 32rem at 50% -6rem, var(--glow), transparent 70%),
+    radial-gradient(36rem 28rem at 50% 110%, var(--glow), transparent 70%);
+}
 .card,
 .group,
 .choice,
 .pager button:not(.primary) {
-  border: 1px solid var(--separator);
+  border: 1px solid var(--edge);
   background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--shine);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 
-/* Navigation bar, fixed to the bottom */
+/* Floating navigation bar, centred at the bottom */
 #menu {
   position: fixed;
-  inset: auto 0 0;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
   z-index: 200;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  width: min(480px, calc(100% - 24px));
+  padding: 6px;
+  transform: translateX(-50%);
+  border: 1px solid var(--edge);
+  border-radius: var(--pill);
   background: var(--glass);
-  border-top: 1px solid var(--separator);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--shine),
+    var(--shadow-lift);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 #menu[hidden] {
   display: none;
 }
 #menu a {
   display: flex;
-  flex: 0 1 112px;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   min-height: 48px;
-  border-radius: var(--radius-md);
+  border-radius: var(--pill);
   color: var(--muted);
   font-size: 12px;
   text-decoration: none;
   white-space: nowrap;
 }
 #menu a[data-active] {
+  background: var(--blue-soft);
   color: var(--blue);
   font-weight: 600;
 }
@@ -644,10 +669,12 @@ summary {
   :root {
     --surface: #1c1c1e;
     --glass: #1c1c1e;
+    --glow: transparent;
   }
   :root[data-theme="light"] {
     --surface: #ffffff;
     --glass: #ffffff;
+    --glow: transparent;
   }
 }
 

@@ -96,6 +96,17 @@ test("statistics put the weakest topic first", () => {
   );
 });
 
+test("accuracy follows the latest answer, not earlier attempts", () => {
+  const p = freshProgress();
+  const mine = pool(questions, "BY").filter((q) => q.state === "BY");
+  recordAnswer(p, mine[0].id, false);
+  for (const q of mine) recordAnswer(p, q.id, true);
+  const row = () => topicStats(mine, topics, p)[0];
+  assert.equal(row().accuracy, 1);
+  recordAnswer(p, mine[0].id, false);
+  assert.equal(row().accuracy, 0.9);
+});
+
 test("normalise keeps good data and drops bad data", () => {
   const p = freshProgress();
   p.settings = { state: "BE", theme: "light", explain: "de", onboarded: true };
