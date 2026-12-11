@@ -21,9 +21,12 @@ const FILES = [
 
 async function precache() {
   const cache = await caches.open(CACHE);
-  await cache.addAll(FILES);
+  // "reload" skips the browser's HTTP cache, so an update never stores stale copies.
+  const download = (paths) =>
+    cache.addAll(paths.map((path) => new Request(path, { cache: "reload" })));
+  await download(FILES);
   const questions = await (await cache.match("data/questions.json")).json();
-  await cache.addAll(questions.filter((q) => q.image).map((q) => q.image));
+  await download(questions.filter((q) => q.image).map((q) => q.image));
 }
 
 async function networkFirst(request) {
@@ -48,3 +51,4 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(networkFirst(request));
 });
+// build 48c8651
