@@ -77,9 +77,9 @@ SOFTWARE.
 
 ## Design system (public/styles.css)
 
-Colours, spacing, radii, shadows and component patterns are adapted from the Apple design
+Colours, spacing, radii, shadows and component patterns are adapted from the Google design
 system in https://github.com/sscargal/ClaudeDesignSystems. This project is not affiliated
-with Apple. Licence of that repository:
+with Google. Licence of that repository:
 
 ```
 MIT License
