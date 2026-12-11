@@ -493,7 +493,7 @@ function welcomeIntro() {
       { class: "start" },
       h(
         "button",
-        { class: installPrompt ? "" : "primary", onclick: () => showStep(1) },
+        { class: "primary", onclick: () => showStep(1) },
         offer ? "Continue in browser" : "Continue",
       ),
     ),
