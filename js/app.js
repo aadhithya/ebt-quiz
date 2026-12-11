@@ -1194,6 +1194,14 @@ function about() {
       fact("Answers and explanations", "Community projects"),
     ),
     section(
+      "Disclaimer",
+      h(
+        "p",
+        { class: "note-text" },
+        "This is not an official app and is not connected to the BAMF or any authority. It is provided as is, with no warranties or guarantees.",
+      ),
+    ),
+    section(
       "Privacy",
       h(
         "p",
