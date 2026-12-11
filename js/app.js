@@ -809,7 +809,7 @@ function mockScreen() {
       middle: h("button", { class: "primary", onclick: handIn }, "Hand in"),
     }),
     overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
-    h("button", { class: "link", onclick: cancel }, "Discard test"),
+    h("button", { class: "danger discard", onclick: cancel }, "Discard test"),
   ];
 }
 
