@@ -603,9 +603,6 @@ ol.card {
 .pager button:disabled {
   opacity: 0.35;
 }
-.clock {
-  font-variant-numeric: tabular-nums;
-}
 .dots {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -805,4 +802,125 @@ input[type="text"] {
 }
 .greeting {
   margin: 0 4px 12px;
+}
+
+/* Mock test start screen */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.fact {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 16px 6px;
+  font-size: 14px;
+  text-align: center;
+}
+.fact strong {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.intro {
+  display: grid;
+  justify-items: center;
+  margin: 40px 0 24px;
+  text-align: center;
+}
+.badge.big {
+  width: 96px;
+  height: 96px;
+  border-radius: 32px;
+}
+.badge.big .icon {
+  width: 48px;
+  height: 48px;
+}
+.centred {
+  margin: 20px 12px;
+  text-align: center;
+}
+.dock {
+  position: fixed;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  width: min(480px, calc(100% - 24px));
+  transform: translateX(-50%);
+}
+.dock button {
+  min-height: 56px;
+  box-shadow: var(--shadow);
+}
+main:has(.dock) {
+  padding-bottom: calc(180px + env(safe-area-inset-bottom));
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+}
+.mark.right {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.mark.wrong {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+/* Running mock test: the time left stays in view */
+.timer {
+  position: sticky;
+  top: calc(8px + env(safe-area-inset-top));
+  z-index: 100;
+  margin-bottom: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.timer .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+.timer .sub {
+  color: var(--muted);
+  font-size: 14px;
+}
+.timer .end {
+  text-align: right;
+}
+.timer .time {
+  font-size: 40px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.timer .track {
+  height: 12px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: var(--pill);
+  background: var(--bg);
+}
+.timer .track div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-graphic);
+}
+.timer.low .time {
+  color: var(--red);
+}
+.timer.low .track div {
+  background: var(--red);
 }
