@@ -1150,7 +1150,17 @@ function about() {
       h(
         "p",
         { class: "note-text" },
-        "What you enter stays on your device. No account, no ads, no tracking. Hosted on GitHub Pages.",
+        "What you enter stays on your device. No account, no ads, no tracking. Hosted on ",
+        h(
+          "a",
+          {
+            href: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+            target: "_blank",
+            rel: "noopener",
+          },
+          "GitHub Pages",
+        ),
+        ".",
       ),
     ),
     section(

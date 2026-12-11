@@ -37,7 +37,8 @@ start. There is nothing to download.
 
 ## Privacy
 
-What you enter stays on your device. No account, no ads, no tracking. Hosted on GitHub Pages.
+What you enter stays on your device. No account, no ads, no tracking. Hosted on
+[GitHub Pages](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Install it as an app (optional)
 
