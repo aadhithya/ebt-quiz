@@ -426,10 +426,29 @@ ol.card {
 }
 .choices {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-auto-rows: 1fr;
   gap: 8px;
 }
+.logo {
+  display: block;
+  width: 88px;
+  border-radius: 20px;
+}
+.emoji {
+  flex: none;
+  font-size: 24px;
+  line-height: 1;
+}
+.credit {
+  text-align: center;
+}
 .choice {
+  min-height: 56px;
+  padding: 8px 16px;
+  gap: 12px;
+  line-height: 1.25;
+  text-align: left;
   justify-content: flex-start;
   border-radius: var(--radius-md);
   color: var(--label);
@@ -444,7 +463,8 @@ ol.card {
   bottom: 0;
   display: grid;
   padding: 12px 0;
-  background: var(--bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 .start button:disabled {
   opacity: 0.4;
