@@ -70,4 +70,4 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(networkFirst(request));
 });
-// build 974b04d
+// build 7da4eb1
