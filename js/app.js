@@ -738,15 +738,11 @@ function about() {
   const section = (title, ...rows) => [h("h3", {}, title), h("div", { class: "group" }, rows)];
   return [
     section(
-      "Questions and pictures",
+      "Questions and answers",
       fact("Source", "BAMF catalogue"),
       fact("Edition", edition),
       link("Catalogue", "Open PDF", catalog.url),
-    ),
-    section(
-      "Answers and explanations",
-      fact("Source", "Community projects"),
-      fact("Official", "No"),
+      fact("Answers and explanations", "Community projects"),
     ),
     section(
       "General",
