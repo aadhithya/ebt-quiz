@@ -808,7 +808,12 @@ function mockScreen() {
     pager(index, ids.length, go, {
       middle: h("button", { class: "primary", onclick: handIn }, "Hand in"),
     }),
-    overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
+    h(
+      "details",
+      {},
+      h("summary", {}, "Jump to a question"),
+      overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
+    ),
     h("button", { class: "danger discard", onclick: cancel }, "Discard test"),
   ];
 }
