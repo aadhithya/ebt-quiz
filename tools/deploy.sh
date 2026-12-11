@@ -8,8 +8,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/site"
 cp -R public/. "$work/site/"
-# A changed sw.js makes installed apps download everything again, new pictures included.
-echo "// build $(git rev-parse --short HEAD)" >> "$work/site/sw.js"
+# A new build name makes installed apps download the release.
+sed "s/BUILD = \"dev\"/BUILD = \"$(git rev-parse --short HEAD)-$(date -u +%s)\"/" public/sw.js > "$work/site/sw.js"
 sed -e "s/BUILT = \"\"/BUILT = \"$(date -u +%F)\"/" \
   -e "s/COMMIT = \"\"/COMMIT = \"$(git rev-parse --short HEAD)\"/" \
   public/js/version.js > "$work/site/js/version.js"
