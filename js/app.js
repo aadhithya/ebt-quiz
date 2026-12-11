@@ -1043,7 +1043,13 @@ function settings() {
       themePicker(),
     ),
     installCard(false),
-    shareButton(),
+    h("h2", {}, "Share with friends"),
+    h(
+      "div",
+      { class: "card sharing" },
+      h("p", {}, "Let your friends practise for free too."),
+      shareButton(),
+    ),
     h("h2", {}, "Your data"),
     h(
       "div",
