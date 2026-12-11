@@ -1291,6 +1291,25 @@ function about() {
   ];
 }
 
+// ---------- updates ----------
+
+// A new release has downloaded and taken over, but this page still runs the old one.
+let updateReady = false;
+
+// Asks for the reload, except during a mock test, where it waits until that is over.
+function offerUpdate() {
+  if (!updateReady || progress.activeMock || document.querySelector("dialog.update")) return;
+  const box = h(
+    "dialog",
+    { class: "update", oncancel: (event) => event.preventDefault() },
+    h("h2", {}, "Update ready"),
+    h("p", {}, "Reload to get the new version. Your progress is saved."),
+    h("button", { class: "primary", onclick: () => location.reload() }, "Reload"),
+  );
+  document.body.append(box);
+  box.showModal();
+}
+
 // ---------- routing ----------
 
 // The timer shrinks to one line once the page is scrolled. The space it gives up is added
@@ -1339,6 +1358,7 @@ function render({ keepScroll = false } = {}) {
   main.replaceChildren(...view.flat(Infinity).filter(Boolean));
   window.scrollTo(0, keepScroll ? y : 0);
   collapseTimer();
+  offerUpdate();
   for (const link of document.querySelectorAll("#menu a")) {
     // Screens inside a tab keep that tab highlighted.
     const current = page === "result" ? "mock" : page;
@@ -1360,6 +1380,13 @@ window.addEventListener("beforeinstallprompt", (event) => {
 async function start() {
   applyTheme();
   // Only available over https or on localhost; the app works without it.
+  // On a first visit there is no earlier version to replace.
+  let hadWorker = Boolean(navigator.serviceWorker?.controller);
+  navigator.serviceWorker?.addEventListener("controllerchange", () => {
+    updateReady = hadWorker;
+    hadWorker = true;
+    offerUpdate();
+  });
   navigator.serviceWorker
     ?.register("sw.js")
     .then((registration) => {
