@@ -898,8 +898,6 @@ function practice() {
   };
   return [
     h("h1", {}, session.title),
-    h("p", { class: "muted" }, `${index + 1} of ${ids.length}`),
-    meter((index + 1) / ids.length),
     questionCard(q, {
       chosen: chosen[q.id],
       reveal: answered,
