@@ -75,20 +75,28 @@ function applyTheme() {
 let installPrompt = null;
 const installed = () =>
   window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const isApple = () =>
-  /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+// How to add the app by hand, for browsers without a prompt of their own; null if we know of no way.
+function installHint() {
+  const agent = navigator.userAgent;
+  const touchMac = agent.includes("Macintosh") && navigator.maxTouchPoints > 1;
+  if (/iPad|iPhone|iPod/.test(agent) || touchMac) return "Tap Share, then “Add to Home Screen”.";
+  // Only Safari itself says "Version/…"; Chrome-based browsers on a Mac do not.
+  if (/Macintosh.*Version\/[\d.]+ Safari/.test(agent)) return "Click Share, then “Add to Dock”.";
+  if (agent.includes("Android")) return "Open the browser menu, then “Add to Home screen”.";
+  return null;
+}
+
+async function promptInstall() {
+  const prompted = installPrompt;
+  installPrompt = null; // a prompt can be used only once
+  await prompted.prompt();
+  render({ keepScroll: true });
+}
 
 // `dismissible` is the card on Home; Settings always offers it.
 function installCard(dismissible) {
-  if (installed() || (!installPrompt && !isApple())) return null;
+  if (installed() || (!installPrompt && !installHint())) return null;
   if (dismissible && progress.settings.installHidden) return null;
-  const add = async () => {
-    const prompted = installPrompt;
-    installPrompt = null; // a prompt can be used only once
-    await prompted.prompt();
-    render({ keepScroll: true });
-  };
   const dismiss = () => {
     progress.settings.installHidden = true;
     save();
@@ -104,14 +112,8 @@ function installCard(dismissible) {
       h(
         "span",
         { class: "grow" },
-        h("strong", {}, "Add to your home screen"),
-        h(
-          "span",
-          {},
-          installPrompt
-            ? "Opens like an app and works offline."
-            : "In your browser, tap Share, then “Add to Home Screen”.",
-        ),
+        h("strong", {}, "Add it as an app"),
+        h("span", {}, installPrompt ? "Opens like an app and works offline." : installHint()),
       ),
     ),
     (installPrompt || dismissible) &&
@@ -119,7 +121,7 @@ function installCard(dismissible) {
         "div",
         { class: "actions" },
         dismissible && h("button", { class: "link", onclick: dismiss }, "Not now"),
-        installPrompt && h("button", { class: "primary", onclick: add }, "Add"),
+        installPrompt && h("button", { class: "primary", onclick: promptInstall }, "Add"),
       ),
   );
 }
@@ -426,7 +428,7 @@ function dateField() {
   );
 }
 
-let step = 1;
+let step = null; // onboarding page; chosen on the first render
 
 function themePicker() {
   const choice = (theme, name) =>
@@ -457,10 +459,51 @@ function showStep(next) {
   render();
 }
 
-function welcomeAbout() {
+function welcomeIntro() {
+  const hint = installHint();
+  const offer = installPrompt || hint;
+  const point = (title, text) => h("li", {}, h("strong", {}, title), h("span", {}, text));
   return [
     h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
     h("h1", {}, "Willkommen!"),
+    h("p", {}, `${APP_NAME} helps you prepare for the Einbürgerungstest and Leben in Deutschland.`),
+    h(
+      "ul",
+      { class: "card points" },
+      point("Private", "No account, no ads, no tracking. What you enter stays on this device."),
+      point("Free and open source", "Anyone can read the code on GitHub."),
+      point("Works offline", "After your first visit you don't need internet."),
+    ),
+    offer &&
+      h(
+        "section",
+        { class: "card" },
+        h("strong", {}, "Add it as an app (optional)"),
+        h(
+          "p",
+          {},
+          "It is quicker to open from your home screen or Dock. The browser works just as well.",
+        ),
+        installPrompt
+          ? h("button", { class: "primary", onclick: promptInstall }, "Add app")
+          : h("p", { class: "hint" }, hint, " Then open it from there to set it up."),
+      ),
+    h(
+      "div",
+      { class: "start" },
+      h(
+        "button",
+        { class: installPrompt ? "" : "primary", onclick: () => showStep(1) },
+        offer ? "Continue in browser" : "Continue",
+      ),
+    ),
+  ];
+}
+
+function welcomeAbout() {
+  return [
+    h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
+    h("h1", {}, "About you"),
     h("p", {}, "Everything here is optional, and you can change it later in Settings."),
     h("div", { class: "card form" }, h("label", {}, "Your name", nameInput())),
     h(
@@ -1124,7 +1167,8 @@ function render({ keepScroll = false } = {}) {
   const { onboarded } = progress.settings;
   document.querySelector("#menu").hidden = !onboarded;
   if (!onboarded) {
-    view = step === 2 ? welcomeState() : welcomeAbout();
+    step ??= installed() ? 1 : 0;
+    view = [welcomeIntro, welcomeAbout, welcomeState][step]();
   } else if (page === "practice" && Object.hasOwn(SESSIONS, kind)) {
     if (session?.route !== route) session = startSession(route, kind, arg);
     view = practice();
@@ -1151,7 +1195,8 @@ window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
   const page = location.hash.replace(/^#\/?/, "");
-  if (byId.size && progress.settings.onboarded && ["", "settings"].includes(page)) {
+  const showsOffer = progress.settings.onboarded ? ["", "settings"].includes(page) : step === 0;
+  if (byId.size && showsOffer) {
     render({ keepScroll: true });
   }
 });
