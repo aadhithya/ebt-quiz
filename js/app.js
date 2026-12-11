@@ -72,7 +72,8 @@ function applyTheme() {
 
 // The system's share sheet where there is one, otherwise the link is copied.
 function shareButton() {
-  const text = "Practise for the German Einbürgerungstest with this free app:";
+  const text =
+    "Check out this free app to prepare for your Einbürgerungstest / Leben in Deutschland test:";
   const caption = h("span", {}, "Share this app");
   const share = async () => {
     try {
@@ -81,7 +82,7 @@ function shareButton() {
         return;
       }
       await navigator.clipboard.writeText(`${text} ${APP_URL}`);
-      caption.textContent = "Link copied";
+      caption.textContent = "Message copied, now paste it";
     } catch (error) {
       // Closing the share sheet is not a failure.
       if (error.name !== "AbortError") prompt("Copy this link:", APP_URL);
