@@ -1153,3 +1153,16 @@ main:has(.pager) {
 .dot.chosen .icon {
   color: var(--on-accent);
 }
+.question header {
+  align-items: flex-start;
+}
+.question header h2 {
+  margin: 8px 0 16px;
+}
+.question .kicker {
+  display: block;
+  margin-bottom: 2px;
+}
+.question header .bookmark {
+  margin-right: -8px;
+}

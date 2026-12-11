@@ -763,13 +763,16 @@ function questionCard(q, { chosen, reveal, onChoose, explain = reveal }) {
       note && h("span", { class: "hidden-text", lang: "en" }, note),
     );
   });
+  // Not where the page title already names the topic.
+  const showTopic = !/^#\/practice\/(topic|state)/.test(location.hash);
   return h(
     "article",
     { class: "card question" },
+    showTopic && h("span", { class: "muted kicker" }, topics.labels[topicOf(q, topics)]),
     h(
       "header",
       {},
-      h("span", { class: "muted" }, `${label(q)} · ${topics.labels[topicOf(q, topics)]}`),
+      h("h2", { lang: "de" }, q.question),
       h(
         "button",
         {
@@ -782,7 +785,6 @@ function questionCard(q, { chosen, reveal, onChoose, explain = reveal }) {
         icon(marked ? "bookmarkFill" : "bookmark"),
       ),
     ),
-    h("h2", { lang: "de" }, q.question),
     q.image && picture(q),
     h("div", { class: "options" }, options),
     explain && explanation(q, reveal),
