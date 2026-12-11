@@ -553,7 +553,7 @@ function questionCard(q, { chosen, reveal, onChoose }) {
 }
 
 // `finish`, if given, replaces "Next" on the last question.
-function pager(index, count, go, { middle, finish } = {}) {
+function pager(index, count, go, { finish } = {}) {
   const last = index === count - 1;
   keys.ArrowLeft = () => index > 0 && go(index - 1);
   keys.ArrowRight = () => !last && go(index + 1);
@@ -561,7 +561,6 @@ function pager(index, count, go, { middle, finish } = {}) {
     "nav",
     { class: "pager" },
     h("button", { disabled: index === 0, onclick: () => go(index - 1) }, "← Back"),
-    middle,
     last && finish
       ? h("button", { class: "primary", onclick: finish }, "Finish")
       : h("button", { disabled: last, onclick: () => go(index + 1) }, "Next →"),
@@ -779,7 +778,10 @@ function mockScreen() {
   const done = Object.keys(answers).length;
   const handIn = () => {
     const open = ids.length - done;
-    if (!open || confirm(`${open} questions are unanswered. Hand in anyway?`)) submitMock();
+    const question = open
+      ? `${open} questions are unanswered. Hand in anyway?`
+      : "Hand in your test? You cannot change your answers afterwards.";
+    if (confirm(question)) submitMock();
   };
   const cancel = () => {
     if (!confirm("Discard this mock test? It will not be saved.")) return;
@@ -820,16 +822,15 @@ function mockScreen() {
   return [
     card,
     questionCard(q, { chosen: answers[q.id], reveal: false, onChoose: choose }),
-    pager(index, ids.length, go, {
-      middle: h("button", { class: "primary", onclick: handIn }, "Hand in"),
-    }),
+    pager(index, ids.length, go),
     h(
       "details",
       {},
       h("summary", {}, "Jump to a question"),
       overview(ids, index, (id) => (answers[id] === undefined ? "" : "chosen"), go),
     ),
-    h("button", { class: "danger discard", onclick: cancel }, "Discard test"),
+    h("button", { class: "primary wide", onclick: handIn }, "Hand in"),
+    h("button", { class: "danger discard wide", onclick: cancel }, "Discard test"),
   ];
 }
 
