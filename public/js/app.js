@@ -651,7 +651,13 @@ function startSession(route, kind, arg) {
   const ids = spec.ids(arg).map((q) => q.id);
   // Each of these keeps its own place. Mistakes and saved questions change between visits.
   const cursor = { all: "all", state: "state", topic: `topic:${arg}` }[kind];
-  const index = cursor ? Math.max(0, ids.indexOf(progress.cursor[cursor])) : 0;
+  // The saved place, or else the first question never answered.
+  let index = 0;
+  if (cursor) {
+    index = ids.indexOf(progress.cursor[cursor]);
+    if (index < 0) index = ids.findIndex((id) => !progress.stats[id]);
+    index = Math.max(0, index);
+  }
   const title = kind === "topic" ? (topics.labels[arg] ?? spec.title) : spec.title;
   return { route, kind, title, ids, index, chosen: {}, cursor, empty: spec.empty };
 }
@@ -840,18 +846,20 @@ function overview(ids, current, classFor, go) {
   return h(
     "div",
     { class: "dots" },
-    ids.map((id, i) =>
-      h(
+    ids.map((id, i) => {
+      const saved = progress.bookmarks.includes(id);
+      return h(
         "button",
         {
           class: `dot ${classFor(id)}`,
           "aria-current": i === current ? "true" : null,
-          "aria-label": `Go to ${label(byId.get(id))}`,
+          "aria-label": `Go to ${label(byId.get(id))}${saved ? ", saved" : ""}`,
           onclick: () => go(i),
         },
         String(i + 1),
-      ),
-    ),
+        saved && icon("bookmarkFill"),
+      );
+    }),
   );
 }
 

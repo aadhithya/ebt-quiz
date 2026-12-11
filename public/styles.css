@@ -224,7 +224,7 @@ button:disabled {
   font-weight: 400;
 }
 
-.pager button:not(.primary),
+.pager > button:not(.primary),
 .reveal {
   background: var(--tonal);
   color: var(--on-tonal);
@@ -1067,7 +1067,7 @@ main:has(.dock) {
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
-.pager button:disabled {
+.pager > button:disabled {
   opacity: 0.35;
 }
 main:has(.pager) {
@@ -1137,4 +1137,19 @@ main:has(.pager) {
   position: fixed;
   inset: 0;
   z-index: 140;
+}
+.dot {
+  position: relative;
+}
+/* a saved question */
+.dot .icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  color: var(--accent-graphic);
+}
+.dot.chosen .icon {
+  color: var(--on-accent);
 }
