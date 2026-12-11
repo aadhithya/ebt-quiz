@@ -373,6 +373,7 @@ function dateField() {
     type: "text",
     inputMode: "numeric",
     placeholder: "DD/MM/YY",
+    "aria-label": "Test date",
     maxLength: 10,
     value: showDate(progress.settings.examDate),
     oninput: () => {
@@ -386,7 +387,37 @@ function dateField() {
       error.textContent = wrong ? "Enter a real date as DD/MM/YY." : "";
     },
   });
-  return h("label", {}, "Test date", input, error);
+  // The calendar button is the browser's date input, invisible, so a tap opens its own picker.
+  const picker = h("input", {
+    type: "date",
+    "aria-label": "Choose test date",
+    value: progress.settings.examDate,
+    onclick: () => {
+      try {
+        picker.showPicker();
+      } catch {
+        // Older browsers open the picker by themselves.
+      }
+    },
+    onchange: () => {
+      input.value = showDate(picker.value);
+      error.textContent = "";
+      progress.settings.examDate = picker.value;
+      save();
+    },
+  });
+  return h(
+    "div",
+    { class: "field" },
+    "Test date",
+    h(
+      "span",
+      { class: "date-row" },
+      input,
+      h("span", { class: "calendar" }, icon("calendar"), picker),
+    ),
+    error,
+  );
 }
 
 let step = 1;
