@@ -972,3 +972,12 @@ main:has(.dock) {
   opacity: 0;
   cursor: pointer;
 }
+.sharing {
+  text-align: center;
+}
+.sharing p {
+  margin: 0;
+}
+.sharing .share {
+  margin-top: 14px;
+}
