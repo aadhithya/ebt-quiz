@@ -1,57 +1,108 @@
 # Einbürgerungstest trainer
 
-A small local web app to prepare for the German naturalisation test (Einbürgerungstest) and
-the "Leben in Deutschland" test. Unofficial.
+Practise for the German naturalisation test (**Einbürgerungstest**) or the **Leben in
+Deutschland** test, on your own computer. Free, no account, no ads, and your answers never
+leave your device.
 
-- All 300 general questions in order, plus the 10 for your federal state
-- Mock tests in the real format: 30 general + 3 state questions, 60 minutes
-- Bookmarks, and a list of the questions you got wrong
-- Statistics by topic
-- An optional explanation in English or German after each answer and in the mock test review
-- Asks for your federal state on the first visit
-- All 16 states, dark (default) and light themes, works on phones
+This is a private project, not an official one. It is not connected to the BAMF or any
+authority.
 
-## Run
+![The home screen, with practice modes and topics](docs/screenshot.png)
 
-Needs Docker.
+## What you can do
 
-    make up      # or: docker compose up -d --build
+- **Go through all 300 general questions** in order, and the 10 for your federal state
+- **Take a mock test** like the real one: 33 questions in 60 minutes
+- **Bookmark** questions you find hard
+- **Repeat your mistakes** until you have got each one right twice in a row
+- **See your weak topics** in the statistics
+- **Read an explanation** in English or German after answering
 
-Open http://localhost:8080. Stop with `make down`. Choose your state under Settings
-(you are asked on first visit). If the port is taken: `PORT=8090 make up`.
+The questions are in German, as in the real test. The buttons and menus are in English.
 
-### On your phone
+## About the real test
 
-    HOST=0.0.0.0 make up
+- 33 questions, each with four answers, one of them correct
+- 30 are general questions and 3 are about your federal state
+- You have 60 minutes
+- **Einbürgerungstest:** 17 correct to pass
+- **Leben in Deutschland:** 15 correct to pass
 
-Then open `http://<your computer's IP>:8080` on a phone in the same network. This makes the
-app visible to everyone on that network.
+Rules can change, so check your invitation letter or ask your test centre.
 
-Progress is stored in each browser separately. Use Settings → Export / Import to move it.
+## Install and start
 
-### Clean up
+You do this once and it takes about ten minutes.
 
-    make clean
+1. **Install Docker Desktop** from <https://www.docker.com/products/docker-desktop/> and open
+   it. It is free for personal use. Docker runs the app for you.
+2. **Download this project:** on this page, click the green **Code** button, then
+   **Download ZIP**. Unzip the file.
+3. **Open a terminal in the unzipped folder** (usually called `ebt-quiz-main`).
+   - Mac: right-click the folder in Finder and choose **New Terminal at Folder**.
+   - Windows: open the folder, right-click an empty space and choose **Open in Terminal**.
+4. **Type this and press Enter:**
 
-Removes the app container, this project's Docker images, and downloaded or cached files.
-It cannot touch your progress, which is in the browser: use Settings → Reset progress.
+       docker compose up -d --build
 
-## Develop
+5. **Open <http://localhost:8080>** in your browser. Choose your federal state and start.
 
-    make hooks   # once per clone: installs the pre-commit hooks
-    make check   # lint, format check and tests, all in Docker
-    make fmt
+## Next time
 
-## Updating the questions
+Open Docker Desktop, then go to <http://localhost:8080>. The app normally starts together
+with Docker. If the page does not load, repeat steps 3 and 4.
 
-BAMF revises the catalogue from time to time (for example after elections).
+To stop the app, run this in the same folder:
 
-    rm -f build/catalog.pdf
-    make catalog   # downloads the PDF and extracts questions and images, in Docker
+    docker compose down
 
-It warns about questions whose wording changed or that have no answer yet. Check those in
-`data/answer-key.json` (0 is the first option), run `make catalog` again, then `make up`.
-`tools/make_topics.py` writes the topic grouping and `tools/import_explanations.py` imports
-the explanations; `make catalog` runs neither.
+## Use it on your phone
 
-See [NOTICE.md](NOTICE.md) for sources and licences.
+Your computer must be on, and the phone on the same Wi-Fi. Only do this on a network you
+trust, because everyone on it can then open the app.
+
+1. In the project folder, run:
+   - Mac or Linux: `HOST=0.0.0.0 docker compose up -d`
+   - Windows: `$env:HOST="0.0.0.0"; docker compose up -d`
+2. Find your computer's IP address (in its Wi-Fi or network settings).
+3. On the phone, open `http://THAT-ADDRESS:8080`, for example `http://192.168.1.20:8080`.
+
+The phone keeps its own progress, separate from your computer.
+
+## Your progress
+
+Progress is saved in the browser you use. It is lost if you clear that browser's data.
+
+- **Back it up or move it:** Settings → **Export progress**, then **Import progress** in the
+  other browser.
+- **Start over:** Settings → **Reset progress**.
+
+## Tips
+
+- Change your state or switch between dark and light in **Settings**.
+- On a keyboard: `1`–`4` choose an answer, `←` `→` move between questions, `b` bookmarks.
+
+## If something goes wrong
+
+| Problem                                | What to do                                                           |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `docker: command not found` or similar | Install Docker Desktop, open it, then open a new terminal            |
+| "Cannot connect to the Docker daemon"  | Docker Desktop is not running. Open it and wait a moment             |
+| "Port is already allocated"            | Another program uses port 8080. See [DEVELOPMENT.md](DEVELOPMENT.md) |
+| The page looks old after an update     | Reload with `Ctrl`+`Shift`+`R` (Mac: `Cmd`+`Shift`+`R`)              |
+
+## How reliable is the content?
+
+- **Questions and pictures** come from the official BAMF question catalogue dated 07.05.2025.
+- **Correct answers are not official.** The BAMF catalogue does not include them. They come
+  from community projects.
+- **Explanations are not official** either, and have not all been checked.
+
+If something looks wrong, please
+[open an issue](https://github.com/aadhithya/ebt-quiz/issues). Before your test, compare with
+the [official BAMF information](https://www.bamf.de).
+
+## For developers
+
+See [DEVELOPMENT.md](DEVELOPMENT.md). Sources and licences are in [NOTICE.md](NOTICE.md); the
+code is [MIT licensed](LICENSE).
