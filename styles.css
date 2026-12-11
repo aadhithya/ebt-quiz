@@ -1092,3 +1092,14 @@ main:has(.pager) {
 .timer.compact .time {
   font-size: 22px;
 }
+.pager .count {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  max-width: 220px;
+  text-align: center;
+}
+.pager .count .meter {
+  height: 6px;
+  background: var(--bg);
+}

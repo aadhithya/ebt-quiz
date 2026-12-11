@@ -802,7 +802,7 @@ function pager(index, count, go, { finish } = {}) {
     "nav",
     { class: "pager" },
     arrow("Previous question", index === 0, -1),
-    h("span", { class: "count" }, `${index + 1} of ${count}`),
+    h("span", { class: "count" }, `${index + 1} of ${count}`, meter((index + 1) / count)),
     last && finish
       ? h("button", { class: "primary", onclick: finish }, "Finish")
       : arrow("Next question", last, 1),

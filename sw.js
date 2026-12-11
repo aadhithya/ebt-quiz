@@ -90,4 +90,4 @@ self.addEventListener("fetch", (event) => {
   const picture = /\/(img|flags|icons)\//.test(new URL(request.url).pathname);
   event.respondWith(picture ? cacheFirst(request) : networkFirst(request));
 });
-// build 27d12b3
+// build 2af82c7
