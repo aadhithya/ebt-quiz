@@ -8,6 +8,7 @@ const globals = Object.fromEntries(
     "localStorage",
     "navigator",
     "prompt",
+    "setTimeout",
     "caches",
     "self",
     "Request",

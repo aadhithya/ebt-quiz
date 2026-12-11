@@ -41,6 +41,7 @@ export function freshProgress() {
       examDate: "",
       name: "",
       installHidden: false,
+      reminder: "18:00",
     },
     stats: {},
     bookmarks: [],
@@ -61,6 +62,7 @@ export function normalise(data) {
     if (settings.explain === "de") clean.settings.explain = "de";
     clean.settings.onboarded = settings.onboarded === true;
     clean.settings.installHidden = settings.installHidden === true;
+    if (REMINDER_TIMES.includes(settings.reminder)) clean.settings.reminder = settings.reminder;
     if (typeof settings.name === "string") clean.settings.name = settings.name.slice(0, 40);
     if (/^\d{4}-\d{2}-\d{2}$/.test(settings.examDate)) clean.settings.examDate = settings.examDate;
   }
@@ -217,4 +219,48 @@ export function parseDate(text) {
 
 export function showDate(iso) {
   return iso ? `${iso.slice(8)}/${iso.slice(5, 7)}/${iso.slice(2, 4)}` : "";
+}
+
+// Half hours from 06:00 to 23:30, offered as reminder times.
+export const REMINDER_TIMES = Array.from({ length: 36 }, (_, i) => {
+  const hour = String(6 + Math.floor(i / 2)).padStart(2, "0");
+  return `${hour}:${i % 2 ? "30" : "00"}`;
+});
+
+// A calendar file with one practice reminder a day, from now until the day before the test.
+// Times carry no time zone, so they ring at that hour wherever you are. "" if no day is left.
+export function reminderFile(examDate, time, url, now = new Date()) {
+  if (!examDate) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  const day = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const [hour, minute] = time.split(":").map(Number);
+  const first = new Date(now);
+  first.setHours(hour, minute, 0, 0);
+  if (first <= now) first.setDate(first.getDate() + 1);
+  const last = new Date(`${examDate}T00:00:00`);
+  last.setDate(last.getDate() - 1);
+  if (day(first) > day(last)) return "";
+  const stamp = now.toISOString().replace(/[-:]|\.\d+/g, "");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//EBT Trainer//EN",
+    "BEGIN:VEVENT",
+    "UID:daily-practice@ebt.asankar.de",
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${day(first)}T${pad(hour)}${pad(minute)}00`,
+    "DURATION:PT15M",
+    `RRULE:FREQ=DAILY;UNTIL=${day(last)}T235959`,
+    "SUMMARY:Practise for your test",
+    `DESCRIPTION:A few questions a day. If you added EBT Trainer as an app open it from there. Otherwise: ${url}`,
+    `URL:${url}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Practise for your test",
+    "TRIGGER:PT0S",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
 }

@@ -19,6 +19,8 @@ import {
   maskDate,
   parseDate,
   showDate,
+  REMINDER_TIMES,
+  reminderFile,
 } from "./core.js";
 import { h, icon, meter, ring } from "./ui.js";
 import { BUILT, COMMIT } from "./version.js";
@@ -500,6 +502,50 @@ function welcomeIntro() {
   ];
 }
 
+// A daily reminder in your own calendar. A list of times keeps the 24-hour clock everywhere.
+function reminderCard() {
+  const message = h("span", { class: "muted", role: "status" });
+  const choose = (event) => {
+    progress.settings.reminder = event.target.value;
+    message.textContent = "";
+    save();
+  };
+  const add = () => {
+    const { examDate, reminder } = progress.settings;
+    const file = reminderFile(examDate, reminder, APP_URL);
+    if (!file) {
+      message.textContent = examDate
+        ? "There are no days left to remind you before your test."
+        : "Add your test date first, so the reminders run up to it.";
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([file], { type: "text/calendar" }));
+    h("a", { href: url, download: "ebt-trainer-reminder.ics" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    message.textContent = "Open the file to add it to your calendar.";
+  };
+  return h(
+    "div",
+    { class: "card form" },
+    h("strong", {}, "Daily reminder"),
+    h("span", {}, "Get a nudge from your calendar every day until your test."),
+    h(
+      "span",
+      { class: "select" },
+      h(
+        "select",
+        { "aria-label": "Reminder time", onchange: choose },
+        REMINDER_TIMES.map((time) =>
+          h("option", { value: time, selected: time === progress.settings.reminder }, time),
+        ),
+      ),
+      icon("chevron"),
+    ),
+    h("button", { onclick: add }, icon("calendar"), "Add to calendar"),
+    message,
+  );
+}
+
 function welcomeAbout() {
   return [
     h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
@@ -512,6 +558,7 @@ function welcomeAbout() {
       dateField(),
       h("span", { class: "muted" }, "We count down the days and suggest how much to practise."),
     ),
+    reminderCard(),
     h("div", { class: "card form" }, h("strong", {}, "Appearance"), themePicker()),
     h(
       "p",
@@ -1092,6 +1139,7 @@ function settings() {
       themePicker(),
     ),
     installCard(false),
+    reminderCard(),
     h("h2", {}, "Know someone taking the test?"),
     h(
       "div",

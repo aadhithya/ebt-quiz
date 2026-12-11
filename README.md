@@ -16,6 +16,7 @@ authority.
 - **Save questions** you find hard
 - **Repeat your mistakes** until you have got each one right twice in a row
 - **See your weak topics** on the home screen, with a countdown to your test date
+- **Get a daily reminder** in your own calendar until your test
 - **Read an explanation** in English or German after answering
 
 The questions are in German, as in the real test. The buttons and menus are in English.

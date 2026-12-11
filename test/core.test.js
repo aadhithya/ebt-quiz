@@ -16,6 +16,8 @@ import {
   maskDate,
   parseDate,
   showDate,
+  REMINDER_TIMES,
+  reminderFile,
 } from "../public/js/core.js";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../public/${path}`, import.meta.url)));
@@ -116,6 +118,7 @@ test("normalise keeps good data and drops bad data", () => {
     name: "Alex",
     examDate: "2027-01-22",
     installHidden: true,
+    reminder: "07:30",
   };
   recordAnswer(p, "1", false);
   assert.deepEqual(normalise(JSON.parse(JSON.stringify(p))), p);
@@ -157,4 +160,17 @@ test("the test date is typed day first", () => {
   assert.equal(parseDate("05/03/202"), "");
   assert.equal(showDate("2027-03-05"), "05/03/27");
   assert.equal(showDate(""), "");
+});
+
+test("the calendar reminder repeats daily until the day before the test", () => {
+  const noon = new Date(2026, 11, 11, 12, 0);
+  const file = reminderFile("2027-01-22", "18:00", "https://example.org", noon);
+  assert.match(file, /DTSTART:20261211T180000\r\n/);
+  assert.match(file, /RRULE:FREQ=DAILY;UNTIL=20270121T235959\r\n/);
+  assert.match(file, /BEGIN:VALARM/);
+  // A time that has passed today starts tomorrow.
+  assert.match(reminderFile("2027-01-22", "07:30", "x", noon), /DTSTART:20261212T073000/);
+  assert.equal(reminderFile("2026-12-12", "07:30", "x", noon), "");
+  assert.equal(reminderFile("", "18:00", "x", noon), "");
+  assert.deepEqual([REMINDER_TIMES[0], REMINDER_TIMES.at(-1)], ["06:00", "23:30"]);
 });
