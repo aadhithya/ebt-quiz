@@ -10,6 +10,7 @@ CATALOG.pdf is downloaded first if it does not exist.
 import json
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -131,8 +132,16 @@ def picture(doc, question, following):
 
 def download(path):
     request = urllib.request.Request(CATALOG_URL, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=120) as response:
-        content = response.read()
+    for attempt in range(1, 5):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                content = response.read()
+            break
+        except OSError as error:  # includes URLError and dropped connections
+            if attempt == 4:
+                sys.exit(f"Download failed ({error}). Try again, or save the PDF as {path}.")
+            print(f"Download failed, retrying ({error})")
+            time.sleep(5 * attempt)
     if not content.startswith(b"%PDF"):
         sys.exit(f"The download is not a PDF. Save the catalogue as {path} by hand.")
     path.parent.mkdir(parents=True, exist_ok=True)
