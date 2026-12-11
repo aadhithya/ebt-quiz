@@ -58,7 +58,7 @@ function applyTheme() {
   const { theme } = progress.settings;
   document.documentElement.dataset.theme = theme;
   const bar = document.querySelector('meta[name="theme-color"]');
-  bar.content = theme === "light" ? "#f5f5f7" : "#000000";
+  bar.content = theme === "light" ? "#fbf3e4" : "#000000";
 }
 
 // ---------- screens ----------
@@ -748,6 +748,7 @@ function about() {
       "General",
       link("Open source", "GitHub", "https://github.com/aadhithya/ebt-quiz"),
       link("Made by", "asankar.de", "https://asankar.de"),
+      link("App icon", "MEDZ on Flaticon", "https://www.flaticon.com/free-icons/germany"),
     ),
   ];
 }

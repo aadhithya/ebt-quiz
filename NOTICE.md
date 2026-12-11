@@ -132,3 +132,9 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## App icon (public/icons/)
+
+Pretzel icon: [Germany icons created by MEDZ - Flaticon](https://www.flaticon.com/free-icons/germany),
+used with attribution under Flaticon's licence. It is **not** covered by this project's MIT
+licence. If you fork this project, use your own icon or get it from Flaticon yourself.

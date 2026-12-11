@@ -15,7 +15,8 @@ const FILES = [
   "data/topics.json",
   "data/explanations.de.json",
   "data/explanations.en.json",
-  "icons/icon.svg",
+  "icons/favicon.png",
+  "icons/icon-maskable.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];
