@@ -61,11 +61,11 @@ function applyTheme() {
 
 const backHome = () => h("a", { class: "back", href: "#/" }, icon("back"), "Home");
 
-function tile(href, symbol, title, detail) {
+function tile(href, symbol, colour, title, detail) {
   return h(
     "a",
     { class: "card tile", href },
-    h("span", { class: "badge" }, icon(symbol)),
+    h("span", { class: `badge ${colour}` }, icon(symbol)),
     h("span", { class: "grow" }, h("strong", {}, title), h("span", {}, detail)),
     icon("chevron"),
   );
@@ -78,7 +78,7 @@ function topicRow(row) {
   if (accuracy !== null) tone = accuracy < 0.5 ? "low" : accuracy < 0.8 ? "mid" : "high";
   return h(
     "a",
-    { class: "card topic", href: `#/practice/topic/${row.key}` },
+    { class: "topic", href: `#/practice/topic/${row.key}` },
     h(
       "span",
       { class: "grow" },
@@ -122,20 +122,27 @@ function home() {
     h(
       "div",
       { class: "grid" },
-      tile("#/practice/all", "list", "All 300 in order", "Pick up where you left off"),
-      tile("#/practice/state", "pin", `${STATES[myState()]} questions`, "The 10 for your state"),
+      tile("#/practice/all", "list", "blue", "All 300 in order", "Pick up where you left off"),
+      tile(
+        "#/practice/state",
+        "pin",
+        "green",
+        `${STATES[myState()]} questions`,
+        "The 10 for your state",
+      ),
       tile(
         "#/mock",
         "clock",
+        "orange",
         progress.activeMock ? "Resume mock test" : "Mock test",
         last ? `Last result: ${last.score}/${last.total}` : "33 questions, 60 minutes",
       ),
-      tile("#/practice/mistakes", "repeat", "Mistakes", `${wrong} to practise again`),
-      tile("#/practice/bookmarks", "bookmark", "Bookmarks", `${marked} saved`),
-      tile("#/stats", "chart", "Statistics", "Find your weak areas"),
+      tile("#/practice/mistakes", "repeat", "red", "Mistakes", `${wrong} to practise again`),
+      tile("#/practice/bookmarks", "bookmark", "purple", "Bookmarks", `${marked} saved`),
+      tile("#/stats", "chart", "gray", "Statistics", "Find your weak areas"),
     ),
     h("h2", {}, "Practise by topic"),
-    h("div", { class: "grid wide" }, rows.map(topicRow)),
+    h("div", { class: "group" }, rows.map(topicRow)),
   ];
 }
 
@@ -258,7 +265,12 @@ function explanation(q) {
   return h(
     "section",
     { class: "explanation" },
-    h("header", {}, toggle, choice("en", "English"), choice("de", "Deutsch")),
+    h(
+      "header",
+      {},
+      toggle,
+      h("span", { class: "segmented" }, choice("en", "English"), choice("de", "Deutsch")),
+    ),
     h("p", { lang: language }, text),
   );
 }
@@ -579,7 +591,7 @@ function stats() {
     ),
     h("h2", {}, "Topics, weakest first"),
     h("p", { class: "muted" }, "Tap a topic to practise it. The grouping is this app's own."),
-    h("div", { class: "grid wide" }, rows.map(topicRow)),
+    h("div", { class: "group" }, rows.map(topicRow)),
     missed.length > 0 && [
       h("h2", {}, "Most often missed"),
       h(
@@ -597,23 +609,27 @@ function stats() {
     ],
     mocks > 0 && [
       h("h2", {}, "Mock test history"),
-      progress.mocks
-        .map((m, i) => {
-          const ok = m.score >= EXAM.passNaturalisation;
-          return h(
-            "a",
-            { class: "card topic", href: `#/result/${i}` },
-            h(
-              "span",
-              { class: "grow" },
-              h("strong", {}, `${m.score}/${m.total} · ${ok ? "passed" : "not passed"}`),
-              h("span", {}, new Date(m.at).toLocaleString()),
-              meter(m.score / m.total, ok ? "high" : "low"),
-            ),
-            h("span", { class: "go" }, "Review", icon("chevron")),
-          );
-        })
-        .reverse(),
+      h(
+        "div",
+        { class: "group" },
+        progress.mocks
+          .map((m, i) => {
+            const ok = m.score >= EXAM.passNaturalisation;
+            return h(
+              "a",
+              { class: "topic", href: `#/result/${i}` },
+              h(
+                "span",
+                { class: "grow" },
+                h("strong", {}, `${m.score}/${m.total} · ${ok ? "passed" : "not passed"}`),
+                h("span", {}, new Date(m.at).toLocaleString()),
+                meter(m.score / m.total, ok ? "high" : "low"),
+              ),
+              h("span", { class: "go" }, "Review", icon("chevron")),
+            );
+          })
+          .reverse(),
+      ),
     ],
   ];
 }
