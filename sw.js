@@ -10,6 +10,7 @@ const FILES = [
   "js/core.js",
   "js/icons.js",
   "js/ui.js",
+  "js/version.js",
   "data/catalog.json",
   "data/questions.json",
   "data/topics.json",
@@ -69,4 +70,4 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(networkFirst(request));
 });
-// build 6e100e7
+// build 93d9e36
