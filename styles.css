@@ -988,3 +988,20 @@ main:has(.dock) {
 .nudge + .share {
   margin-top: 10px;
 }
+.points {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+}
+.points li {
+  display: grid;
+}
+.points span {
+  color: var(--muted);
+  font-size: 15px;
+}
+.hint {
+  margin-bottom: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
