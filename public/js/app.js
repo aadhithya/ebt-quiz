@@ -317,19 +317,18 @@ function themePicker() {
   );
 }
 
-function welcomeDate() {
-  const done = () => {
-    progress.settings.onboarded = true;
-    save();
-    render();
-  };
-  const go = h("button", { class: "primary", onclick: done }, "Start practising");
+// First visit: about you (all optional), then the federal state.
+function showStep(next) {
+  step = next;
+  render();
+}
+
+function welcomeAbout() {
   return [
     h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
-    h("h1", {}, "Almost done"),
+    h("h1", {}, "Willkommen!"),
     h("p", {}, "Everything here is optional, and you can change it later in Settings."),
     h("div", { class: "card form" }, h("label", {}, "Your name", nameInput())),
-    h("div", { class: "card form" }, h("strong", {}, "Appearance"), themePicker()),
     h(
       "div",
       { class: "card form" },
@@ -344,11 +343,22 @@ function welcomeDate() {
       ),
       h("span", { class: "muted" }, "We count down the days and suggest how much to practise."),
     ),
-    h("div", { class: "start" }, go),
+    h("div", { class: "card form" }, h("strong", {}, "Appearance"), themePicker()),
+    h(
+      "p",
+      { class: "muted credit" },
+      "App icon: ",
+      h("a", { href: ICON_CREDIT, target: "_blank", rel: "noopener" }, "MEDZ on Flaticon"),
+    ),
+    h(
+      "div",
+      { class: "start" },
+      h("button", { class: "primary", onclick: () => showStep(2) }, "Continue"),
+    ),
   ];
 }
 
-function welcome() {
+function welcomeState() {
   // Preselect only if this browser already has progress from before this screen existed.
   let picked = Object.keys(progress.stats).length ? myState() : null;
   const go = h(
@@ -359,12 +369,12 @@ function welcome() {
       onclick: () => {
         if (picked !== myState()) delete progress.cursor.state;
         progress.settings.state = picked;
-        step = 2;
+        progress.settings.onboarded = true;
         save();
         render();
       },
     },
-    "Continue",
+    "Start practising",
   );
   const buttons = Object.entries(STATES).map(([code, name]) => {
     const button = h(
@@ -384,21 +394,19 @@ function welcome() {
     return button;
   });
   return [
-    h("img", { class: "logo", src: "icons/icon-192.png", alt: "" }),
-    h("h1", {}, "Willkommen!"),
+    h("h1", {}, "Where do you live?"),
     h(
       "p",
       {},
-      "Which federal state do you live in? Your test includes questions about it. You can change this later in Settings.",
+      "Your test includes questions about your federal state. You can change this later in Settings.",
     ),
     h("div", { class: "choices", role: "group", "aria-label": "Federal state" }, buttons),
     h(
-      "p",
-      { class: "muted credit" },
-      "App icon: ",
-      h("a", { href: ICON_CREDIT, target: "_blank", rel: "noopener" }, "MEDZ on Flaticon"),
+      "div",
+      { class: "start" },
+      go,
+      h("button", { class: "link", onclick: () => showStep(1) }, "Back"),
     ),
-    h("div", { class: "start" }, go),
   ];
 }
 
@@ -910,7 +918,7 @@ function render({ keepScroll = false } = {}) {
   const { onboarded } = progress.settings;
   document.querySelector("#menu").hidden = !onboarded;
   if (!onboarded) {
-    view = step === 2 ? welcomeDate() : welcome();
+    view = step === 2 ? welcomeState() : welcomeAbout();
   } else if (page === "practice" && Object.hasOwn(SESSIONS, kind)) {
     if (session?.route !== route) session = startSession(route, kind, arg);
     view = practice();
